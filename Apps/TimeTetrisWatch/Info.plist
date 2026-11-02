@@ -3,6 +3,10 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Overlap</string>
+	<string>Time Tetris</string>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.sighmon.timetetris</string>
+	<key>WKApplication</key>
+	<true/>
 </dict>
 </plist>

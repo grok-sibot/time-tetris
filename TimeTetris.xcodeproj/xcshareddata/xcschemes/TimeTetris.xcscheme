@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A10000000000000000000030"
-               BuildableName = "Overlap.app"
-               BlueprintName = "Overlap"
-               ReferencedContainer = "container:Overlap.xcodeproj">
+               BuildableName = "TimeTetris.app"
+               BlueprintName = "TimeTetris"
+               ReferencedContainer = "container:TimeTetris.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,9 +29,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A10000000000000000000032"
-               BuildableName = "OverlapWatch.app"
-               BlueprintName = "OverlapWatch"
-               ReferencedContainer = "container:Overlap.xcodeproj">
+               BuildableName = "TimeTetrisWatch.app"
+               BlueprintName = "TimeTetrisWatch"
+               ReferencedContainer = "container:TimeTetris.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -58,9 +58,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000030"
-            BuildableName = "Overlap.app"
-            BlueprintName = "Overlap"
-            ReferencedContainer = "container:Overlap.xcodeproj">
+            BuildableName = "TimeTetris.app"
+            BlueprintName = "TimeTetris"
+            ReferencedContainer = "container:TimeTetris.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -75,9 +75,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000030"
-            BuildableName = "Overlap.app"
-            BlueprintName = "Overlap"
-            ReferencedContainer = "container:Overlap.xcodeproj">
+            BuildableName = "TimeTetris.app"
+            BlueprintName = "TimeTetris"
+            ReferencedContainer = "container:TimeTetris.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

@@ -1,5 +1,5 @@
 import SwiftUI
-import OverlapCore
+import TimeTetrisCore
 
 /// Horizontal scrub timeline with stepped detents — the primary meeting-time control.
 ///

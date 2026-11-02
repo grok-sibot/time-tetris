@@ -1,5 +1,5 @@
 import SwiftUI
-import OverlapCore
+import TimeTetrisCore
 
 struct CityRowView: View {
     let row: CityLocalTime
@@ -48,7 +48,7 @@ struct CityRowView: View {
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 14)
-        .overlapGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(row.city.cityName), \(timeText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
     }

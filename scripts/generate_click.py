@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Regenerate the soft detent click used by Overlap."""
+"""Regenerate the soft detent click used by Time Tetris."""
 import math
 import os
 import struct
 import wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PATH = os.path.join(ROOT, "Apps", "Overlap", "Resources", "click.wav")
+PATH = os.path.join(ROOT, "Apps", "TimeTetris", "Resources", "click.wav")
 
 sr = 44100
 dur = 0.012

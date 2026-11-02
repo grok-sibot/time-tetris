@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import SwiftData
-import OverlapCore
+import TimeTetrisCore
 
 @Model
 final class SavedCity {
@@ -27,7 +27,7 @@ final class SavedCity {
 }
 
 @MainActor
-final class OverlapViewModel: ObservableObject {
+final class TimeTetrisViewModel: ObservableObject {
     @Published var selectedDate: Date
     @Published var anchor: Date
     @Published var thresholds: ComfortThresholds {
@@ -40,9 +40,9 @@ final class OverlapViewModel: ObservableObject {
     @Published var detentTick: Int = 0
 
     private enum Keys {
-        static let thresholds = "overlap.thresholds"
-        static let sound = "overlap.soundEnabled"
-        static let cities = "overlap.cityIdentifiers"
+        static let thresholds = "timetetris.thresholds"
+        static let sound = "timetetris.soundEnabled"
+        static let cities = "timetetris.cityIdentifiers"
     }
 
     var engine: MeetingTimeEngine {

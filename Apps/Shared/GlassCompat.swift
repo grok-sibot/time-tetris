@@ -11,12 +11,12 @@ extension View {
     /// container expands sampling over the subtree and can frost labels into
     /// an illegible blur (seen on the meeting-time dial). Use the container
     /// only when morphing *multiple* sibling glass pieces together.
-    func overlapGlass() -> some View {
-        overlapGlass(in: Capsule())
+    func timeTetrisGlass() -> some View {
+        timeTetrisGlass(in: Capsule())
     }
 
     @ViewBuilder
-    func overlapGlass<S: Shape>(in shape: S) -> some View {
+    func timeTetrisGlass<S: Shape>(in shape: S) -> some View {
         if #available(iOS 26.0, macOS 26.0, watchOS 26.0, *) {
             self.background {
                 shape
@@ -29,7 +29,7 @@ extension View {
     }
 
     @ViewBuilder
-    func overlapGlassButton() -> some View {
+    func timeTetrisGlassButton() -> some View {
         if #available(iOS 26.0, macOS 26.0, watchOS 26.0, *) {
             self.buttonStyle(.glass)
         } else {

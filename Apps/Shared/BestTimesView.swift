@@ -27,7 +27,7 @@ struct BestTimesView: View {
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 8)
                             }
-                            .overlapGlassButton()
+                            .timeTetrisGlassButton()
                             .accessibilityLabel("Best time \(hour) hundred hours")
                         }
                     }
@@ -35,6 +35,6 @@ struct BestTimesView: View {
             }
         }
         .padding(14)
-        .overlapGlass(in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }

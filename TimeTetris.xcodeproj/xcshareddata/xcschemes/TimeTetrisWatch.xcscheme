@@ -14,10 +14,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "A10000000000000000000031"
-               BuildableName = "OverlapMac.app"
-               BlueprintName = "OverlapMac"
-               ReferencedContainer = "container:Overlap.xcodeproj">
+               BlueprintIdentifier = "A10000000000000000000032"
+               BuildableName = "TimeTetrisWatch.app"
+               BlueprintName = "TimeTetrisWatch"
+               ReferencedContainer = "container:TimeTetris.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -43,10 +43,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "A10000000000000000000031"
-            BuildableName = "OverlapMac.app"
-            BlueprintName = "OverlapMac"
-            ReferencedContainer = "container:Overlap.xcodeproj">
+            BlueprintIdentifier = "A10000000000000000000032"
+            BuildableName = "TimeTetrisWatch.app"
+            BlueprintName = "TimeTetrisWatch"
+            ReferencedContainer = "container:TimeTetris.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -60,10 +60,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "A10000000000000000000031"
-            BuildableName = "OverlapMac.app"
-            BlueprintName = "OverlapMac"
-            ReferencedContainer = "container:Overlap.xcodeproj">
+            BlueprintIdentifier = "A10000000000000000000032"
+            BuildableName = "TimeTetrisWatch.app"
+            BlueprintName = "TimeTetrisWatch"
+            ReferencedContainer = "container:TimeTetris.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

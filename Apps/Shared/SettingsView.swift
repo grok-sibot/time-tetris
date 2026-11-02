@@ -1,8 +1,8 @@
 import SwiftUI
-import OverlapCore
+import TimeTetrisCore
 
 struct SettingsView: View {
-    @ObservedObject var model: OverlapViewModel
+    @ObservedObject var model: TimeTetrisViewModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -59,7 +59,7 @@ struct SettingsView: View {
                 }
 
                 Section("About") {
-                    LabeledContent("App", value: "Overlap")
+                    LabeledContent("App", value: "Time Tetris")
                     LabeledContent("Version", value: "0.2.1")
                 }
             }

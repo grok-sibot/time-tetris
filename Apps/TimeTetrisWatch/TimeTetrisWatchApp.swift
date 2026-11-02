@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @main
-struct OverlapWatchApp: App {
+struct TimeTetrisWatchApp: App {
     var body: some Scene {
         WindowGroup {
             WatchContentView()

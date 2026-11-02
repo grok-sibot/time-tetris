@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Overlap</string>
+	<string>Time Tetris</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.0</string>
 </dict>

@@ -1,11 +1,11 @@
 import SwiftUI
-import OverlapCore
+import TimeTetrisCore
 
 /// Renders the comfort-face emoji in a way that survives Liquid Glass.
 ///
 /// Color emoji drawn as ordinary `Text` **inside** `.glassEffect` content are
 /// run through vibrancy and disappear. We keep faces outside vibrancy (glass is
-/// only a background — see `overlapGlass`) and flatten the glyph so compositing
+/// only a background — see `timeTetrisGlass`) and flatten the glyph so compositing
 /// cannot strip the color bitmap.
 struct FaceView: View {
     let face: TimeFace

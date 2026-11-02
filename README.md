@@ -1,8 +1,12 @@
-# Overlap
+# Time Tetris
 
 A minimalist SwiftUI multiplatform app for finding meeting times across time zones — inspired by [timeanddate.com’s World Clock Converter](https://www.timeanddate.com/worldclock/converter.html), with the smiling / neutral / frowning faces Tatiana loves.
 
+Formerly known as Overlap (renamed because that name is taken on the App Store).
+
 **Platforms:** iOS · iPadOS · macOS · watchOS (SDK 26, Liquid Glass)
+
+**Bundle ID:** `com.sighmon.timetetris` (watch: `com.sighmon.timetetris.watchkitapp`)
 
 ## Features
 
@@ -33,14 +37,14 @@ _Placeholder — add device screenshots here before going public._
 ## Project layout
 
 ```
-Overlap/
-├── Overlap.xcodeproj/         # Checked-in Xcode project (sync folders, objectVersion 77)
-├── Package.swift              # OverlapCore (pure Foundation, Linux-testable)
-├── Sources/OverlapCore/       # Time zones, faces, best-time engine
-├── Tests/OverlapCoreTests/    # Swift Testing
+TimeTetris/
+├── TimeTetris.xcodeproj/      # Checked-in Xcode project (sync folders, objectVersion 77)
+├── Package.swift              # TimeTetrisCore (pure Foundation, Linux-testable)
+├── Sources/TimeTetrisCore/    # Time zones, faces, best-time engine
+├── Tests/TimeTetrisCoreTests/ # Swift Testing
 ├── Apps/
-│   ├── Overlap/               # iOS / macOS app entry + resources (click.wav)
-│   ├── OverlapWatch/          # watchOS app
+│   ├── TimeTetris/            # iOS / macOS app entry + resources (click.wav)
+│   ├── TimeTetrisWatch/       # watchOS app
 │   └── Shared/                # SwiftUI views, SwiftData model, haptics
 └── .github/workflows/ci.yml
 ```
@@ -50,10 +54,10 @@ Overlap/
 Requirements: Xcode 26 (iOS / macOS / watchOS 26 SDKs) for Liquid Glass.
 
 ```bash
-open Overlap.xcodeproj
+open TimeTetris.xcodeproj
 ```
 
-Select the **Overlap**, **OverlapMac**, or **OverlapWatch** shared scheme, set your **Signing Team** under Signing & Capabilities, then Run.
+Select the **TimeTetris**, **TimeTetrisMac**, or **TimeTetrisWatch** shared scheme, set your **Signing Team** under Signing & Capabilities, then Run.
 
 New files under `Apps/` are picked up automatically via Xcode’s synchronized folder groups — no project file edits needed.
 
@@ -65,7 +69,7 @@ swift test
 
 ## Sound asset
 
-`Apps/Overlap/Resources/click.wav` is a tiny procedurally generated soft click (~12 ms). Regenerate with:
+`Apps/TimeTetris/Resources/click.wav` is a tiny procedurally generated soft click (~12 ms). Regenerate with:
 
 ```bash
 python3 scripts/generate_click.py

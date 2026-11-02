@@ -1,11 +1,11 @@
 import SwiftUI
 import SwiftData
-import OverlapCore
+import TimeTetrisCore
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \SavedCity.sortIndex) private var saved: [SavedCity]
-    @StateObject private var model = OverlapViewModel()
+    @StateObject private var model = TimeTetrisViewModel()
     @State private var showPicker = false
     @State private var showSettings = false
 
@@ -23,7 +23,7 @@ struct ContentView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
             }
-            .navigationTitle("Overlap")
+            .navigationTitle("Time Tetris")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
             #endif
@@ -52,9 +52,9 @@ struct ContentView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsView(model: model)
             }
-            .overlapDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
+            .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
             .onAppear {
-                OverlapFeedback.prepareClickSound()
+                TimeTetrisFeedback.prepareClickSound()
                 seedDefaultsIfNeeded()
                 syncAnchorDay()
             }
@@ -72,13 +72,13 @@ struct ContentView: View {
         )
         .datePickerStyle(.compact)
         .padding(14)
-        .overlapGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var dial: some View {
         // Do NOT wrap in GlassEffectContainer: that container expands glass
         // sampling over the subtree and frosts the dial labels/thumb illegibly.
-        // Background-only `.overlapGlass` (same as city rows) keeps Liquid Glass
+        // Background-only `.timeTetrisGlass` (same as city rows) keeps Liquid Glass
         // while leaving the time + ticks crisp.
         TimeDialView(
             anchor: Binding(
@@ -90,7 +90,7 @@ struct ContentView: View {
             onStep: { }
         )
         .padding(16)
-        .overlapGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private var bestTimes: some View {
@@ -119,7 +119,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             }
-            .overlapGlassButton()
+            .timeTetrisGlassButton()
         }
     }
 

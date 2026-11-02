@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   test-core:
-    name: OverlapCore (swift test)
+    name: TimeTetrisCore (swift test)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -39,12 +39,12 @@ jobs:
           xcode-version: latest
       - name: Show Xcode
         run: xcodebuild -version
-      - name: Build Overlap (iOS Simulator)
+      - name: Build TimeTetris (iOS Simulator)
         run: |
           set -euo pipefail
           xcodebuild \
-            -project Overlap.xcodeproj \
-            -scheme Overlap \
+            -project TimeTetris.xcodeproj \
+            -scheme TimeTetris \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             -derivedDataPath DerivedData \
@@ -54,7 +54,7 @@ jobs:
       - name: Launch simulator and capture face screenshot
         run: |
           set -euo pipefail
-          APP=$(find DerivedData/Build/Products -name 'Overlap.app' -path '*/Debug-iphonesimulator/*' -type d | head -1)
+          APP=$(find DerivedData/Build/Products -name 'TimeTetris.app' -path '*/Debug-iphonesimulator/*' -type d | head -1)
           echo "APP=$APP"
           test -n "$APP"
           test -d "$APP"
@@ -67,17 +67,17 @@ jobs:
           xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
           xcrun simctl install "$DEVICE_ID" "$APP"
-          xcrun simctl launch "$DEVICE_ID" com.sighmon.overlap
+          xcrun simctl launch "$DEVICE_ID" com.sighmon.timetetris
           # Give SwiftUI / SwiftData a moment to seed default cities and paint faces.
           sleep 6
-          xcrun simctl io "$DEVICE_ID" screenshot overlap-screenshot.png
-          sips -g all overlap-screenshot.png 2>/dev/null | head -20 || true
-          ls -la overlap-screenshot.png
+          xcrun simctl io "$DEVICE_ID" screenshot time-tetris-screenshot.png
+          sips -g all time-tetris-screenshot.png 2>/dev/null | head -20 || true
+          ls -la time-tetris-screenshot.png
       - name: Upload screenshot artifact
         uses: actions/upload-artifact@v7
         with:
-          name: overlap-ios-screenshot
-          path: overlap-screenshot.png
+          name: time-tetris-ios-screenshot
+          path: time-tetris-screenshot.png
           if-no-files-found: error
 
   build-macos:
@@ -92,12 +92,12 @@ jobs:
           xcode-version: latest
       - name: Show Xcode
         run: xcodebuild -version
-      - name: Build OverlapMac
+      - name: Build TimeTetrisMac
         run: |
           set -euo pipefail
           xcodebuild \
-            -project Overlap.xcodeproj \
-            -scheme OverlapMac \
+            -project TimeTetris.xcodeproj \
+            -scheme TimeTetrisMac \
             -destination 'generic/platform=macOS' \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
@@ -116,12 +116,12 @@ jobs:
           xcode-version: latest
       - name: Show Xcode
         run: xcodebuild -version
-      - name: Build OverlapWatch (watchOS Simulator)
+      - name: Build TimeTetrisWatch (watchOS Simulator)
         run: |
           set -euo pipefail
           xcodebuild \
-            -project Overlap.xcodeproj \
-            -scheme OverlapWatch \
+            -project TimeTetris.xcodeproj \
+            -scheme TimeTetrisWatch \
             -destination 'generic/platform=watchOS Simulator' \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \

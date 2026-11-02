@@ -2,24 +2,24 @@
 import PackageDescription
 
 let package = Package(
-    name: "Overlap",
+    name: "TimeTetris",
     platforms: [
         .iOS(.v17),
         .macOS(.v14),
         .watchOS(.v10)
     ],
     products: [
-        .library(name: "OverlapCore", targets: ["OverlapCore"])
+        .library(name: "TimeTetrisCore", targets: ["TimeTetrisCore"])
     ],
     targets: [
         .target(
-            name: "OverlapCore",
-            path: "Sources/OverlapCore"
+            name: "TimeTetrisCore",
+            path: "Sources/TimeTetrisCore"
         ),
         .testTarget(
-            name: "OverlapCoreTests",
-            dependencies: ["OverlapCore"],
-            path: "Tests/OverlapCoreTests"
+            name: "TimeTetrisCoreTests",
+            dependencies: ["TimeTetrisCore"],
+            path: "Tests/TimeTetrisCoreTests"
         )
     ]
 )

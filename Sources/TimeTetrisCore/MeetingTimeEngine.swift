@@ -1,6 +1,6 @@
 import Foundation
 
-/// Pure time-zone math for the Overlap converter.
+/// Pure time-zone math for the Time Tetris converter.
 public struct MeetingTimeEngine: Sendable {
     public var thresholds: ComfortThresholds
     public var stepMinutes: Int
@@ -157,7 +157,7 @@ public struct MeetingTimeEngine: Sendable {
         formatter.dateStyle = .medium
         formatter.timeStyle = .short
 
-        var lines: [String] = ["Overlap meeting time"]
+        var lines: [String] = ["Time Tetris meeting time"]
         for row in liveRows {
             formatter.timeZone = row.city.timeZone
             let face = row.face.emoji

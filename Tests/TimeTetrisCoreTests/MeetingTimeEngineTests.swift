@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import OverlapCore
+@testable import TimeTetrisCore
 
 @Suite("MeetingTimeEngine")
 struct MeetingTimeEngineTests {
@@ -90,7 +90,7 @@ struct MeetingTimeEngineTests {
             referenceTimeZone: TimeZone(secondsFromGMT: 0)!
         )
         #expect(text.contains("London"))
-        #expect(text.contains("Overlap meeting time"))
+        #expect(text.contains("Time Tetris meeting time"))
     }
 
     @Test("Day offset across date line")

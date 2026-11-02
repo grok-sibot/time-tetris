@@ -1,11 +1,11 @@
 import SwiftUI
 import SwiftData
-import OverlapCore
+import TimeTetrisCore
 
 struct WatchContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \SavedCity.sortIndex) private var saved: [SavedCity]
-    @StateObject private var model = OverlapViewModel()
+    @StateObject private var model = TimeTetrisViewModel()
 
     private var cities: [CityTimeZone] { saved.map(\.asCity) }
 
@@ -52,8 +52,8 @@ struct WatchContentView: View {
                     }
                 }
             }
-            .navigationTitle("Overlap")
-            .overlapDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
+            .navigationTitle("Time Tetris")
+            .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
             .onAppear { seedDefaultsIfNeeded() }
         }
     }

@@ -1,4 +1,4 @@
-# Xcode user state (keep Overlap.xcodeproj itself tracked)
+# Xcode user state (keep TimeTetris.xcodeproj itself tracked)
 xcuserdata/
 **/xcuserdata/
 *.xcuserstate

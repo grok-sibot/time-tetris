@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @main
-struct OverlapApp: App {
+struct TimeTetrisApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

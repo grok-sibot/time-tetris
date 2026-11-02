@@ -8,7 +8,7 @@ import AVFoundation
 #endif
 
 @MainActor
-enum OverlapFeedback {
+enum TimeTetrisFeedback {
     #if canImport(AVFoundation) && !os(watchOS)
     private static var player: AVAudioPlayer?
     #endif
@@ -47,13 +47,13 @@ struct DetentFeedbackModifier: ViewModifier {
             .sensoryFeedback(.selection, trigger: tick)
             #endif
             .onChange(of: tick) { _, _ in
-                OverlapFeedback.playDetent(soundEnabled: soundEnabled)
+                TimeTetrisFeedback.playDetent(soundEnabled: soundEnabled)
             }
     }
 }
 
 extension View {
-    func overlapDetentFeedback(tick: Int, soundEnabled: Bool) -> some View {
+    func timeTetrisDetentFeedback(tick: Int, soundEnabled: Bool) -> some View {
         modifier(DetentFeedbackModifier(tick: tick, soundEnabled: soundEnabled))
     }
 }

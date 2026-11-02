@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import OverlapCore
+@testable import TimeTetrisCore
 
 @Suite("TimeFaceEvaluator")
 struct TimeFaceTests {
