@@ -59,37 +59,8 @@ jobs:
           test -n "$APP"
           test -d "$APP"
 
-          # Resolve an available iPhone UDID via simctl JSON (list lines are not "iOS"-tagged).
-          DEVICE_ID=$(python3 - <<'PY'
-          import json, subprocess
-          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
-          data = json.loads(raw)
-          preferred = [
-              "iPhone 17 Pro", "iPhone 17", "iPhone 16 Pro", "iPhone 16",
-              "iPhone 15 Pro", "iPhone 15", "iPhone 14",
-          ]
-          phones = []
-          for runtime, devices in data.get("devices", {}).items():
-              if "iOS" not in runtime and "iphonesimulator" not in runtime.lower():
-                  # still accept any iPhone device entries
-                  pass
-              for d in devices:
-                  name = d.get("name", "")
-                  if "iPhone" not in name:
-                      continue
-                  if not d.get("isAvailable", True):
-                      continue
-                  phones.append((name, d["udid"], runtime))
-          if not phones:
-              raise SystemExit("No available iPhone simulators")
-          for want in preferred:
-              for name, udid, runtime in phones:
-                  if name == want:
-                      print(udid)
-                      raise SystemExit
-          print(phones[0][1])
-          PY
-          )
+          # Resolve an available iPhone UDID via simctl JSON.
+          DEVICE_ID=$(python3 scripts/ci_pick_iphone_simulator.py)
           echo "DEVICE_ID=$DEVICE_ID"
           test -n "$DEVICE_ID"
 
