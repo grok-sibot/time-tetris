@@ -1,0 +1,74 @@
+# Overlap
+
+A minimalist SwiftUI multiplatform app for finding meeting times across time zones — inspired by [timeanddate.com’s World Clock Converter](https://www.timeanddate.com/worldclock/converter.html), with the smiling / neutral / frowning faces Tatiana loves.
+
+**Platforms:** iOS · iPadOS · macOS · watchOS (SDK 26, Liquid Glass)
+
+## Features
+
+- Add cities from a searchable catalog of `TimeZone.knownTimeZoneIdentifiers` with friendly names
+- Pick a meeting day and scrub a stepped time dial; every city row updates live
+- Face cues for local comfort:
+  - 😊 smiling — good hours (default 08:00–18:00)
+  - 😐 neutral — okay band (default 07:00–08:00 and 18:00–21:00)
+  - 😞 frowning — night / poor hours
+- Configurable comfort thresholds in Settings
+- **Best times** suggestions — hours where everyone is smiling
+- Subtle detent click sound + light haptics on each dial step (muteable)
+- Digital Crown scrubbing on Apple Watch
+- Persist chosen cities with SwiftData
+- Share a plain-text meeting summary
+
+## Screenshots
+
+_Placeholder — add device screenshots here before going public._
+
+| iPhone | iPad | Mac | Watch |
+|--------|------|-----|-------|
+| _TODO_ | _TODO_ | _TODO_ | _TODO_ |
+
+## Project layout
+
+```
+Overlap/
+├── Package.swift              # OverlapCore (pure Foundation, Linux-testable)
+├── Sources/OverlapCore/       # Time zones, faces, best-time engine
+├── Tests/OverlapCoreTests/    # Swift Testing
+├── Apps/
+│   ├── Overlap/               # iOS / macOS app entry + resources (click.wav)
+│   ├── OverlapWatch/          # watchOS app
+│   └── Shared/                # SwiftUI views, SwiftData model, haptics
+├── project.yml                # XcodeGen spec
+└── .github/workflows/ci.yml
+```
+
+## Build (Mac)
+
+Requirements: Xcode 26 (iOS/macOS/watchOS 26 SDKs), [XcodeGen](https://github.com/yonaskolb/XcodeGen), Homebrew.
+
+```bash
+brew install xcodegen
+cd Overlap
+xcodegen generate
+open Overlap.xcodeproj
+```
+
+Select the **Overlap** scheme (iPhone / iPad) or **OverlapMac**, choose your team under Signing & Capabilities, then Run.
+
+### Package-only tests
+
+```bash
+swift test
+```
+
+## Sound asset
+
+`Apps/Overlap/Resources/click.wav` is a tiny procedurally generated soft click (~12 ms). Regenerate with:
+
+```bash
+python3 scripts/generate_click.py
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE). Private today; MIT keeps an easy path to going public later.
