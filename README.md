@@ -31,6 +31,7 @@ _Placeholder — add device screenshots here before going public._
 
 ```
 Overlap/
+├── Overlap.xcodeproj/         # Checked-in Xcode project (sync folders, objectVersion 77)
 ├── Package.swift              # OverlapCore (pure Foundation, Linux-testable)
 ├── Sources/OverlapCore/       # Time zones, faces, best-time engine
 ├── Tests/OverlapCoreTests/    # Swift Testing
@@ -38,22 +39,20 @@ Overlap/
 │   ├── Overlap/               # iOS / macOS app entry + resources (click.wav)
 │   ├── OverlapWatch/          # watchOS app
 │   └── Shared/                # SwiftUI views, SwiftData model, haptics
-├── project.yml                # XcodeGen spec
 └── .github/workflows/ci.yml
 ```
 
 ## Build (Mac)
 
-Requirements: Xcode 26 (iOS/macOS/watchOS 26 SDKs), [XcodeGen](https://github.com/yonaskolb/XcodeGen), Homebrew.
+Requirements: Xcode 26 (iOS / macOS / watchOS 26 SDKs) for Liquid Glass.
 
 ```bash
-brew install xcodegen
-cd Overlap
-xcodegen generate
 open Overlap.xcodeproj
 ```
 
-Select the **Overlap** scheme (iPhone / iPad) or **OverlapMac**, choose your team under Signing & Capabilities, then Run.
+Select the **Overlap**, **OverlapMac**, or **OverlapWatch** shared scheme, set your **Signing Team** under Signing & Capabilities, then Run.
+
+New files under `Apps/` are picked up automatically via Xcode’s synchronized folder groups — no project file edits needed.
 
 ### Package-only tests
 

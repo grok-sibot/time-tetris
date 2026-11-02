@@ -1,23 +1,23 @@
-# Xcode
-*.xcodeproj/
-*.xcworkspace/
+# Xcode user state (keep Overlap.xcodeproj itself tracked)
 xcuserdata/
-DerivedData/
-build/
+**/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
 *.pbxuser
 *.mode1v3
 *.mode2v3
 *.perspectivev3
 *.xccheckout
 *.moved-aside
-*.xcuserstate
-*.xcscmblueprint
+DerivedData/
+build/
+*.xcworkspace/xcuserdata/
 
 # Swift Package Manager
 .build/
-.swiftpm/
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.swiftpm/config/
 Packages/
-Package.resolved
 
 # macOS
 .DS_Store
