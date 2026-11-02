@@ -1,55 +1,81 @@
 import Foundation
 
-/// How comfortable a local hour is for meeting participants.
+/// How comfortable a local hour is for meeting participants (best → worst).
 public enum TimeFace: String, Codable, Sendable, CaseIterable, Hashable {
+    case heartEyes
     case smiling
     case neutral
-    case frowning
+    case yawning
+    case sleeping
+    case skull
 
-    /// SF Symbol name for the face.
-    public var systemImageName: String {
+    /// Color emoji glyph for UI and share text (UTF-8; not SF Symbols).
+    public var emoji: String {
         switch self {
-        case .smiling: return "face.smiling"
-        case .neutral: return "face.dashed"
-        case .frowning: return "face.smiling.inverse"
+        case .heartEyes: return "\u{1F60D}" // 😍
+        case .smiling: return "\u{1F60A}"   // 😊
+        case .neutral: return "\u{1F610}"   // 😐
+        case .yawning: return "\u{1F971}"   // 🥱
+        case .sleeping: return "\u{1F634}"  // 😴
+        case .skull: return "\u{1F480}"     // 💀
         }
     }
 
     /// Accessibility description.
     public var accessibilityLabel: String {
         switch self {
+        case .heartEyes: return "Ideal time"
         case .smiling: return "Good time"
         case .neutral: return "Okay time"
-        case .frowning: return "Poor time"
+        case .yawning: return "Tired time"
+        case .sleeping: return "Sleeping time"
+        case .skull: return "Really bad time"
         }
     }
 
     /// Relative rank used when scoring overlapping windows (higher is better).
     public var score: Int {
         switch self {
-        case .smiling: return 2
-        case .neutral: return 1
-        case .frowning: return 0
+        case .heartEyes: return 5
+        case .smiling: return 4
+        case .neutral: return 3
+        case .yawning: return 2
+        case .sleeping: return 1
+        case .skull: return 0
         }
+    }
+
+    /// Faces preferred for “best times” suggestions (😍 and 😊).
+    public var isPreferredMeetingFace: Bool {
+        self == .heartEyes || self == .smiling
     }
 }
 
 public enum TimeFaceEvaluator {
     /// Classify a local hour-of-day (0…23) using the given thresholds.
     ///
-    /// - Smiling when `goodStart ≤ hour < goodEnd`
-    /// - Neutral when outside good but `okayStart ≤ hour < okayEnd`
-    /// - Frowning otherwise (typically night)
+    /// Evaluation order (best first): ideal → good → okay → skull → yawn → sleeping.
     public static func face(forHour hour: Int, thresholds: ComfortThresholds = .default) -> TimeFace {
         let h = ((hour % 24) + 24) % 24
         let t = thresholds.clamped()
-        if h >= t.goodStartHour && h < t.goodEndHour {
+
+        if t.contains(h, start: t.idealStartHour, end: t.idealEndHour) {
+            return .heartEyes
+        }
+        if t.contains(h, start: t.goodStartHour, end: t.goodEndHour) {
             return .smiling
         }
-        if h >= t.okayStartHour && h < t.okayEndHour {
+        if t.contains(h, start: t.okayStartHour, end: t.okayEndHour) {
             return .neutral
         }
-        return .frowning
+        if t.contains(h, start: t.skullStartHour, end: t.skullEndHour) {
+            return .skull
+        }
+        if t.contains(h, start: t.yawnMorningStartHour, end: t.yawnMorningEndHour)
+            || t.contains(h, start: t.yawnEveningStartHour, end: t.yawnEveningEndHour) {
+            return .yawning
+        }
+        return .sleeping
     }
 
     /// Classify from a concrete local `Date` in a time zone.

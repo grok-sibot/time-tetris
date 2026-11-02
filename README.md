@@ -8,12 +8,15 @@ A minimalist SwiftUI multiplatform app for finding meeting times across time zon
 
 - Add cities from a searchable catalog of `TimeZone.knownTimeZoneIdentifiers` with friendly names
 - Pick a meeting day and scrub a stepped time dial; every city row updates live
-- Face cues for local comfort:
-  - 😊 smiling — good hours (default 08:00–18:00)
-  - 😐 neutral — okay band (default 07:00–08:00 and 18:00–21:00)
-  - 😞 frowning — night / poor hours
+- Face cues for local comfort (best → worst):
+  - 😍 ideal — core hours (default 10:00–16:00)
+  - 😊 good — work hours (default 08:00–18:00)
+  - 😐 okay — edge hours (default 07:00–21:00)
+  - 🥱 yawning — early morning / late evening
+  - 😴 sleeping — night
+  - 💀 skull — really bad overnight (default 01:00–05:00)
 - Configurable comfort thresholds in Settings
-- **Best times** suggestions — hours where everyone is smiling
+- **Best times** suggestions — hours where everyone is 😍 or 😊
 - Subtle detent click sound + light haptics on each dial step (muteable)
 - Digital Crown scrubbing on Apple Watch
 - Persist chosen cities with SwiftData

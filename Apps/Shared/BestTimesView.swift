@@ -11,7 +11,7 @@ struct BestTimesView: View {
                 .foregroundStyle(.secondary)
 
             if hours.isEmpty {
-                Text("No hour where everyone is smiling. Try fewer cities or adjust comfort hours.")
+                Text("No hour where everyone is at least smiling. Try fewer cities or adjust comfort hours.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

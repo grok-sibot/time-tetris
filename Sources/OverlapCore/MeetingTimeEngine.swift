@@ -81,7 +81,7 @@ public struct MeetingTimeEngine: Sendable {
         return refCal.dateComponents([.day], from: refDay, to: localDay).day ?? 0
     }
 
-    /// Whole hours (0…23 on the reference calendar day of `day`) where every city is smiling.
+    /// Whole hours (0…23 on the reference calendar day of `day`) where every city is 😍 or 😊.
     public func bestHours(
         cities: [CityTimeZone],
         on day: Date,
@@ -103,14 +103,14 @@ public struct MeetingTimeEngine: Sendable {
                     in: tz,
                     thresholds: thresholds,
                     calendar: calendar
-                ) == .smiling
+                ).isPreferredMeetingFace
             }
             if ok { result.append(hour) }
         }
         return result
     }
 
-    /// Stepped slots across a day that are fully smiling.
+    /// Stepped slots across a day where every city is 😍 or 😊.
     public func bestSlots(
         cities: [CityTimeZone],
         on day: Date,
@@ -132,7 +132,7 @@ public struct MeetingTimeEngine: Sendable {
                     in: tz,
                     thresholds: thresholds,
                     calendar: calendar
-                ) == .smiling
+                ).isPreferredMeetingFace
             }
             if allGood { slots.append(date) }
             minutes += stepMinutes
@@ -160,12 +160,7 @@ public struct MeetingTimeEngine: Sendable {
         var lines: [String] = ["Overlap meeting time"]
         for row in liveRows {
             formatter.timeZone = row.city.timeZone
-            let face: String
-            switch row.face {
-            case .smiling: face = "😊"
-            case .neutral: face = "😐"
-            case .frowning: face = "😞"
-            }
+            let face = row.face.emoji
             let offset = row.dayOffsetLabel.isEmpty ? "" : " (\(row.dayOffsetLabel))"
             lines.append("\(face) \(row.city.cityName): \(formatter.string(from: row.localDate))\(offset)")
         }

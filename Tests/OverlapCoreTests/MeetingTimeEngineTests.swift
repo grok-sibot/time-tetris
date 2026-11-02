@@ -34,15 +34,15 @@ struct MeetingTimeEngineTests {
 
         let byId = Dictionary(uniqueKeysWithValues: rows.map { ($0.city.timeZoneIdentifier, $0) })
         // London winter ~UTC: 21:00 → frowning (night) or neutral depending on thresholds (okay ends at 21)
-        #expect(byId["Europe/London"]?.face == .frowning)
-        // New York EST (UTC-5): 16:00 → smiling
+        #expect(byId["Europe/London"]?.face == .yawning)
+        // New York EST (UTC-5): 16:00 → smiling (good, past ideal end)
         #expect(byId["America/New_York"]?.face == .smiling)
         // Sydney AEDT (UTC+11): 08:00 next day → smiling
         #expect(byId["Australia/Sydney"]?.face == .smiling)
         #expect(byId["Australia/Sydney"]?.dayOffset == 1)
     }
 
-    @Test("Best hours require everyone smiling")
+    @Test("Best hours require preferred faces (heart-eyes or smiling)")
     func bestHoursOverlap() throws {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "UTC")!
