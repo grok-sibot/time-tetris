@@ -9,6 +9,10 @@ struct WatchContentView: View {
 
     private var cities: [CityTimeZone] { saved.map(\.asCity) }
 
+    private var citySignature: String {
+        saved.map { "\($0.sortIndex):\($0.timeZoneIdentifier)" }.joined(separator: "|")
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -20,14 +24,14 @@ struct WatchContentView: View {
                         ),
                         selectedDate: model.selectedDate,
                         stepMinutes: model.stepMinutes,
-                        onStep: { model.detentTick &+= 1 }
+                        onStep: { } // detentTick already bumped in setAnchorStepped
                     )
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)
                 }
 
                 Section("Cities") {
-                    ForEach(model.rows(cities: cities)) { row in
+                    ForEach(model.liveRows) { row in
                         HStack {
                             FaceView(face: row.face, size: 22)
                             VStack(alignment: .leading) {
@@ -42,12 +46,20 @@ struct WatchContentView: View {
                             }
                         }
                         .accessibilityLabel("\(row.city.cityName), \(timeString(row)), \(row.face.accessibilityLabel)")
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                remove(row.city.timeZoneIdentifier)
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
                     }
+                    .onDelete(perform: deleteCities)
                 }
 
-                if !model.bestHours(cities: cities).isEmpty {
+                if !model.bestHours.isEmpty {
                     Section("Best") {
-                        ForEach(model.bestHours(cities: cities), id: \.self) { hour in
+                        ForEach(model.bestHours, id: \.self) { hour in
                             Button(String(format: "%02d:00", hour)) {
                                 model.applyHour(hour)
                             }
@@ -57,16 +69,48 @@ struct WatchContentView: View {
             }
             .navigationTitle("Time Tetris")
             .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
-            .onAppear { seedDefaultsIfNeeded() }
+            .onAppear {
+                seedDefaultsIfNeeded()
+                model.refreshAll(cities: cities)
+            }
+            .onChange(of: model.anchor) { _, _ in
+                model.refreshLiveRows(cities: cities)
+            }
+            .onChange(of: model.selectedDate) { _, _ in
+                model.refreshAll(cities: cities)
+            }
+            .onChange(of: model.thresholds) { _, _ in
+                model.refreshAll(cities: cities)
+            }
+            .onChange(of: citySignature) { _, _ in
+                model.refreshAll(cities: cities)
+            }
         }
     }
 
     private func timeString(_ row: CityLocalTime) -> String {
-        let f = DateFormatter()
-        f.timeZone = row.city.timeZone
-        f.dateFormat = "HH:mm"
+        let time = TimeDisplayFormatters.time(timeZone: row.city.timeZone).string(from: row.localDate)
         let offset = row.dayOffsetLabel.isEmpty ? "" : " \(row.dayOffsetLabel)"
-        return f.string(from: row.localDate) + offset
+        return time + offset
+    }
+
+    private func remove(_ id: String) {
+        for item in saved where item.timeZoneIdentifier == id {
+            modelContext.delete(item)
+        }
+        reindex(saved.filter { $0.timeZoneIdentifier != id })
+        try? modelContext.save()
+    }
+
+    private func deleteCities(at offsets: IndexSet) {
+        let ids = offsets.map { saved[$0].timeZoneIdentifier }
+        for id in ids { remove(id) }
+    }
+
+    private func reindex(_ ordered: [SavedCity]) {
+        for (index, city) in ordered.enumerated() {
+            city.sortIndex = index
+        }
     }
 
     private func seedDefaultsIfNeeded() {

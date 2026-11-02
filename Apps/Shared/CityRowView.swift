@@ -7,17 +7,11 @@ struct CityRowView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var timeText: String {
-        let f = DateFormatter()
-        f.timeZone = row.city.timeZone
-        f.dateFormat = "HH:mm"
-        return f.string(from: row.localDate)
+        TimeDisplayFormatters.time(timeZone: row.city.timeZone).string(from: row.localDate)
     }
 
     private var weekdayText: String {
-        let f = DateFormatter()
-        f.timeZone = row.city.timeZone
-        f.dateFormat = "EEE"
-        return f.string(from: row.localDate)
+        TimeDisplayFormatters.weekday(timeZone: row.city.timeZone).string(from: row.localDate)
     }
 
     /// Minutes since a fixed epoch so digit flips track local clock changes.
@@ -65,7 +59,7 @@ struct CityRowView: View {
         .padding(.horizontal, 14)
         .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(row.city.cityName), \(timeText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
+        .accessibilityLabel("\(row.city.cityName), \(timeText), \(weekdayText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
     }
 }
 

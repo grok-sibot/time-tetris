@@ -5,6 +5,26 @@ All notable changes to Time Tetris are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0] — 2026-11-03
+
+### Added
+
+- Quarter-hour tick marks on the meeting-time dial (short 15-minute ticks, longer/slightly bolder hourly ticks)
+- Long-press drag to reorder cities (persisted via SwiftData `sortIndex`); swipe-to-delete and context-menu Delete on iOS/iPad/macOS; swipe Delete on watchOS
+- Edit button on iOS for reorder handles as an accessibility alternative to long-press drag
+
+### Changed
+
+- Weekday labels use the full localized name (`EEEE`), e.g. Monday instead of Mon
+- Marketing version set to **1.0**; `CURRENT_PROJECT_VERSION` (build number) is **1** — bump the build number on every App Store / TestFlight update
+- Dial scrubbing stays smoother: cached `DateFormatter`s, live city rows refresh on detent without recomputing best-times, haptic/sound stay on 15-minute steps only
+
+### Performance
+
+- `DateFormatter` instances for `HH:mm` and weekday are cached per time zone (creating them on every `body` call was the main hitch while scrubbing)
+- Best-hour suggestions are cached and only recomputed when cities, the meeting day, or comfort thresholds change — not on every dial tick
+- Live city rows still update on each 15-minute detent so local times and faces stay in sync; number animations keep using `.contentTransition(.numericText)` on the main actor (SwiftUI requires that) with cheap inputs so they do not restart heavy work
+
 ## [0.4.0] — 2026-11-02
 
 ### Added
@@ -64,6 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Checked-in `TimeTetris.xcodeproj` using Xcode synchronized folder groups (objectVersion 77)
 - GitHub Actions CI: `swift test`, iOS Simulator, macOS, and watchOS Simulator builds
 
+[1.0]: https://github.com/grok-sibot/time-tetris/releases/tag/v1.0
 [0.4.0]: https://github.com/grok-sibot/time-tetris/releases/tag/v0.4.0
 [0.3.0]: https://github.com/grok-sibot/time-tetris/releases/tag/v0.3.0
 [0.2.1]: https://github.com/grok-sibot/time-tetris/releases/tag/v0.2.1

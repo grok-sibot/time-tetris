@@ -35,41 +35,46 @@ struct TimeDialView: View {
             .foregroundStyle(.primary)
             .accessibilityLabel("Meeting time \(timeLabel) local")
 
-            GeometryReader { geo in
-                let width = geo.size.width
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(.quaternary)
-                        .frame(height: 10)
+            VStack(spacing: 6) {
+                tickMarks
+                    .frame(height: 12)
 
-                    Capsule()
-                        .fill(Color.accentColor.opacity(0.35))
-                        .frame(width: max(10, thumbX(in: width) + 12), height: 10)
+                GeometryReader { geo in
+                    let width = geo.size.width
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(.quaternary)
+                            .frame(height: 10)
 
-                    Circle()
-                        .fill(Color.accentColor)
-                        .frame(width: 28, height: 28)
-                        .shadow(color: .accentColor.opacity(0.4), radius: 6, y: 2)
-                        .offset(x: thumbX(in: width) - 14)
-                        .gesture(
-                            DragGesture(minimumDistance: 0)
-                                .onChanged { value in
-                                    if dragStart == nil { dragStart = anchor }
-                                    update(fromX: value.location.x, width: width)
-                                }
-                                .onEnded { _ in dragStart = nil }
-                        )
+                        Capsule()
+                            .fill(Color.accentColor.opacity(0.35))
+                            .frame(width: max(10, thumbX(in: width) + 12), height: 10)
+
+                        Circle()
+                            .fill(Color.accentColor)
+                            .frame(width: 28, height: 28)
+                            .shadow(color: .accentColor.opacity(0.4), radius: 6, y: 2)
+                            .offset(x: thumbX(in: width) - 14)
+                            .gesture(
+                                DragGesture(minimumDistance: 0)
+                                    .onChanged { value in
+                                        if dragStart == nil { dragStart = anchor }
+                                        update(fromX: value.location.x, width: width)
+                                    }
+                                    .onEnded { _ in dragStart = nil }
+                            )
+                    }
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { value in
+                                update(fromX: value.location.x, width: width)
+                            }
+                    )
                 }
-                .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { value in
-                            update(fromX: value.location.x, width: width)
-                        }
-                )
+                .frame(height: 44)
             }
-            .frame(height: 44)
             .accessibilityLabel("Time dial")
             .accessibilityValue(timeLabel)
             .accessibilityAdjustableAction { direction in
@@ -91,13 +96,35 @@ struct TimeDialView: View {
         .padding(.vertical, 8)
     }
 
+    /// Minimalist tick marks: short quarter-hours, longer (slightly bolder) hours.
+    private var tickMarks: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            let totalMinutes = 24 * 60
+            Canvas { context, size in
+                for minute in stride(from: 0, through: totalMinutes, by: 15) {
+                    let x = CGFloat(minute) / CGFloat(totalMinutes) * size.width
+                    let isHour = minute % 60 == 0
+                    let tickHeight: CGFloat = isHour ? 10 : 5
+                    let lineWidth: CGFloat = isHour ? 1.5 : 1.0
+                    let y0 = (size.height - tickHeight) / 2
+                    var path = Path()
+                    path.move(to: CGPoint(x: x, y: y0))
+                    path.addLine(to: CGPoint(x: x, y: y0 + tickHeight))
+                    context.stroke(
+                        path,
+                        with: .color(.secondary.opacity(isHour ? 0.55 : 0.32)),
+                        lineWidth: lineWidth
+                    )
+                }
+            }
+            .frame(width: width, height: geo.size.height)
+            .accessibilityHidden(true)
+        }
+    }
+
     private var timeLabel: String {
-        let f = DateFormatter()
-        f.calendar = calendar
-        f.timeZone = calendar.timeZone
-        f.locale = .current
-        f.dateFormat = "HH:mm"
-        return f.string(from: anchor)
+        TimeDisplayFormatters.time(timeZone: calendar.timeZone).string(from: anchor)
     }
 
     private func thumbX(in width: CGFloat) -> CGFloat {
@@ -189,11 +216,7 @@ struct CrownTimeDial: View {
     }
 
     private var label: String {
-        let f = DateFormatter()
-        f.calendar = .current
-        f.timeZone = Calendar.current.timeZone
-        f.dateFormat = "HH:mm"
-        return f.string(from: anchor)
+        TimeDisplayFormatters.time(timeZone: Calendar.current.timeZone).string(from: anchor)
     }
 }
 #endif

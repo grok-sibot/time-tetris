@@ -39,6 +39,12 @@ final class TimeTetrisViewModel: ObservableObject {
     @Published var stepMinutes: Int = 15
     @Published var detentTick: Int = 0
 
+    /// Live city rows for the current anchor — refreshed explicitly so dial
+    /// scrubbing does not recompute best-times or rebuild formatters.
+    @Published private(set) var liveRows: [CityLocalTime] = []
+    /// Best-hour suggestions; only depends on cities / day / thresholds.
+    @Published private(set) var bestHours: [Int] = []
+
     private enum Keys {
         static let thresholds = "timetetris.thresholds"
         static let sound = "timetetris.soundEnabled"
@@ -77,12 +83,20 @@ final class TimeTetrisViewModel: ObservableObject {
         }
     }
 
-    func rows(cities: [CityTimeZone]) -> [CityLocalTime] {
-        engine.rows(cities: cities, anchor: anchor)
+    /// Cheap update for dial ticks — only recompute per-city local rows.
+    func refreshLiveRows(cities: [CityTimeZone]) {
+        liveRows = engine.rows(cities: cities, anchor: anchor)
     }
 
-    func bestHours(cities: [CityTimeZone]) -> [Int] {
-        engine.bestHours(cities: cities, on: selectedDate)
+    /// Best hours do not depend on the dial position; call when cities, day,
+    /// or thresholds change — never on every slider detent.
+    func refreshBestHours(cities: [CityTimeZone]) {
+        bestHours = engine.bestHours(cities: cities, on: selectedDate)
+    }
+
+    func refreshAll(cities: [CityTimeZone]) {
+        refreshLiveRows(cities: cities)
+        refreshBestHours(cities: cities)
     }
 
     func shareText(cities: [CityTimeZone]) -> String {
