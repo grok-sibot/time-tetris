@@ -73,9 +73,11 @@ struct ContentView: View {
             #if os(iOS)
             .environment(\.editMode, $editMode)
             #endif
+            // Keep the title for accessibility / macOS window chrome; hide the
+            // large nav title and show the app mark centred in the toolbar instead.
             .navigationTitle("Time Tetris")
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 #if os(iOS)
@@ -83,6 +85,15 @@ struct ContentView: View {
                     EditButton()
                 }
                 #endif
+                ToolbarItem(placement: .principal) {
+                    Image("AppIconMark")
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 30, height: 30)
+                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .accessibilityLabel("Time Tetris")
+                }
                 ToolbarItem(placement: .primaryAction) {
                     ShareLink(item: model.shareText(cities: cities)) {
                         Image(systemName: "square.and.arrow.up")

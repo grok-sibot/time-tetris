@@ -35,12 +35,15 @@ struct TimeDialView: View {
             .foregroundStyle(.primary)
             .accessibilityLabel("Meeting time \(timeLabel) local")
 
-            VStack(spacing: 6) {
-                tickMarks
-                    .frame(height: 12)
+            GeometryReader { geo in
+                let width = geo.size.width
+                ZStack {
+                    // Ticks sit behind the track/thumb so the control stays readable,
+                    // centred on the track and long enough to peek above and below.
+                    tickMarks(size: geo.size)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
 
-                GeometryReader { geo in
-                    let width = geo.size.width
                     ZStack(alignment: .leading) {
                         Capsule()
                             .fill(.quaternary)
@@ -64,17 +67,17 @@ struct TimeDialView: View {
                                     .onEnded { _ in dragStart = nil }
                             )
                     }
-                    .frame(maxHeight: .infinity)
-                    .contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(minimumDistance: 0)
-                            .onChanged { value in
-                                update(fromX: value.location.x, width: width)
-                            }
-                    )
                 }
-                .frame(height: 44)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            update(fromX: value.location.x, width: width)
+                        }
+                )
             }
+            .frame(height: 44)
             .accessibilityLabel("Time dial")
             .accessibilityValue(timeLabel)
             .accessibilityAdjustableAction { direction in
@@ -96,31 +99,28 @@ struct TimeDialView: View {
         .padding(.vertical, 8)
     }
 
-    /// Minimalist tick marks: short quarter-hours, longer (slightly bolder) hours.
-    private var tickMarks: some View {
-        GeometryReader { geo in
-            let width = geo.size.width
-            let totalMinutes = 24 * 60
-            Canvas { context, size in
-                for minute in stride(from: 0, through: totalMinutes, by: 15) {
-                    let x = CGFloat(minute) / CGFloat(totalMinutes) * size.width
-                    let isHour = minute % 60 == 0
-                    let tickHeight: CGFloat = isHour ? 10 : 5
-                    let lineWidth: CGFloat = isHour ? 1.5 : 1.0
-                    let y0 = (size.height - tickHeight) / 2
-                    var path = Path()
-                    path.move(to: CGPoint(x: x, y: y0))
-                    path.addLine(to: CGPoint(x: x, y: y0 + tickHeight))
-                    context.stroke(
-                        path,
-                        with: .color(.secondary.opacity(isHour ? 0.55 : 0.32)),
-                        lineWidth: lineWidth
-                    )
-                }
+    /// Minimalist tick marks behind the slider: longer hourly, shorter quarter-hours.
+    private func tickMarks(size: CGSize) -> some View {
+        let totalMinutes = 24 * 60
+        return Canvas { context, canvasSize in
+            for minute in stride(from: 0, through: totalMinutes, by: 15) {
+                let x = CGFloat(minute) / CGFloat(totalMinutes) * canvasSize.width
+                let isHour = minute % 60 == 0
+                // Tall enough to show above/below the 10pt track; hourly longer.
+                let tickHeight: CGFloat = isHour ? 28 : 16
+                let lineWidth: CGFloat = isHour ? 1.5 : 1.0
+                let y0 = (canvasSize.height - tickHeight) / 2
+                var path = Path()
+                path.move(to: CGPoint(x: x, y: y0))
+                path.addLine(to: CGPoint(x: x, y: y0 + tickHeight))
+                context.stroke(
+                    path,
+                    with: .color(.secondary.opacity(isHour ? 0.45 : 0.28)),
+                    lineWidth: lineWidth
+                )
             }
-            .frame(width: width, height: geo.size.height)
-            .accessibilityHidden(true)
         }
+        .frame(width: size.width, height: size.height)
     }
 
     private var timeLabel: String {

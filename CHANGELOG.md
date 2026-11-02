@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 2)
+
+- Dial tick marks sit behind the slider track/thumb (ZStack), centred on the track and lengthened so they peek above and below; hourly ticks stay longer/bolder, all secondary-coloured
+- Removed the large “Time Tetris” navigation title on iOS / iPad / macOS; centred `AppIconMark` (combined Design/AppIcon layers on #0a0a0a) in the toolbar via `.principal`, ~30pt with continuous rounded-rectangle mask; window/scene title and accessibility label retained
+- Build number (`CURRENT_PROJECT_VERSION`) bumped to **2** (marketing version remains 1.0)
+
 ### Added
 
 - Quarter-hour tick marks on the meeting-time dial (short 15-minute ticks, longer/slightly bolder hourly ticks)
@@ -16,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Weekday labels use the full localized name (`EEEE`), e.g. Monday instead of Mon
-- Marketing version set to **1.0**; `CURRENT_PROJECT_VERSION` (build number) is **1** — bump the build number on every App Store / TestFlight update
+- Marketing version set to **1.0**; `CURRENT_PROJECT_VERSION` (build number) starts at 1 and is bumped on every update (now **2**)
 - Dial scrubbing stays smoother: cached `DateFormatter`s, live city rows refresh on detent without recomputing best-times, haptic/sound stay on 15-minute steps only
 
 ### Performance
