@@ -74,7 +74,7 @@ jobs:
           sips -g all overlap-screenshot.png 2>/dev/null | head -20 || true
           ls -la overlap-screenshot.png
       - name: Upload screenshot artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: overlap-ios-screenshot
           path: overlap-screenshot.png
