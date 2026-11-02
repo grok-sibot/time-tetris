@@ -28,3 +28,15 @@ struct FaceView: View {
             .accessibilityAddTraits(.isImage)
     }
 }
+
+#Preview("All faces") {
+    HStack(spacing: 12) {
+        ForEach(TimeFace.allCases, id: \.self) { face in
+            VStack(spacing: 4) {
+                FaceView(face: face, size: 40)
+                Text(face.accessibilityLabel).font(.caption2)
+            }
+        }
+    }
+    .padding()
+}

@@ -163,3 +163,8 @@ struct ContentView: View {
         }
     }
 }
+
+#Preview("Time Tetris") {
+    ContentView()
+        .modelContainer(for: SavedCity.self, inMemory: true)
+}

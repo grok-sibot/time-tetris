@@ -68,3 +68,25 @@ struct CityRowView: View {
         .accessibilityLabel("\(row.city.cityName), \(timeText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
     }
 }
+
+#Preview("City rows") {
+    let now = Date()
+    let engine = MeetingTimeEngine()
+    let cities = ["Australia/Adelaide", "Europe/London", "America/New_York"]
+        .map { CityTimeZone(timeZoneIdentifier: $0) }
+    return VStack(spacing: 8) {
+        ForEach(cities, id: \.timeZoneIdentifier) { city in
+            let hour = city.timeZone.flatMap { tz -> Int? in
+                var cal = Calendar(identifier: .gregorian); cal.timeZone = tz
+                return cal.component(.hour, from: now)
+            } ?? 12
+            CityRowView(row: CityLocalTime(
+                city: city,
+                localDate: now,
+                face: TimeFace.face(forHour: hour, thresholds: engine.thresholds),
+                dayOffset: 0
+            ))
+        }
+    }
+    .padding()
+}
