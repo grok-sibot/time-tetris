@@ -5,6 +5,21 @@ All notable changes to Time Tetris are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] — 2026-11-02
+
+### Added
+
+- Native SwiftUI digit flips on the meeting dial, city local times, and day-offset labels via `.contentTransition(.numericText(value:))` + `.monospacedDigit()`, driven by the time value and `.snappy` animation (honours Reduce Motion; does not wrap detent haptic/click in `withAnimation`)
+- iPad Simulator screenshot artifact in CI (alongside iPhone)
+
+### Fixed
+
+- Comfort-face emoji rendering as “?” / missing-glyph boxes on some simulators (notably iPad): `.drawingGroup` was flattening color emoji through a Metal path that dropped the Apple Color Emoji fallback. Faces are now plain `Text(verbatim:)` with `.font(.system(size:))` only — no `drawingGroup`, `fontDesign`, `monospacedDigit`, or `foregroundStyle` tint on the glyph. Glyphs stay defined as Unicode scalar escapes (`\u{1F60D}` …) with a unit test asserting each face is a single valid grapheme cluster.
+
+### Changed
+
+- Marketing version 0.4.0
+
 ## [0.3.0] — 2026-11-02
 
 ### Changed
@@ -49,6 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Checked-in `TimeTetris.xcodeproj` using Xcode synchronized folder groups (objectVersion 77)
 - GitHub Actions CI: `swift test`, iOS Simulator, macOS, and watchOS Simulator builds
 
+[0.4.0]: https://github.com/grok-sibot/time-tetris/releases/tag/v0.4.0
 [0.3.0]: https://github.com/grok-sibot/time-tetris/releases/tag/v0.3.0
 [0.2.1]: https://github.com/grok-sibot/time-tetris/releases/tag/v0.2.1
 [0.2.0]: https://github.com/grok-sibot/time-tetris/releases/tag/v0.2.0

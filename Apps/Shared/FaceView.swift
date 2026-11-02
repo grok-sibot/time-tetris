@@ -1,15 +1,18 @@
 import SwiftUI
 import TimeTetrisCore
 
-/// Renders the comfort-face emoji in a way that survives Liquid Glass.
+/// Color-emoji comfort face.
 ///
-/// Color emoji drawn as ordinary `Text` **inside** `.glassEffect` content are
-/// run through vibrancy and disappear. We keep faces outside vibrancy (glass is
-/// only a background — see `timeTetrisGlass`) and flatten the glyph so compositing
-/// cannot strip the color bitmap.
+/// Rendered as a plain `Text(verbatim:)` with the system UI font only.
+/// Do **not** apply `.drawingGroup`, `.fontDesign(.rounded/.monospaced)`,
+/// `.monospacedDigit()`, `.foregroundStyle` tints, or put the glyph inside
+/// `.glassEffect` content — those paths drop emoji fallbacks and show up as
+/// “?” / tofu boxes on some simulators (notably iPad).
 struct FaceView: View {
     let face: TimeFace
     var size: CGFloat = 28
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Text(verbatim: face.emoji)
@@ -17,8 +20,10 @@ struct FaceView: View {
             .lineLimit(1)
             .minimumScaleFactor(1)
             .allowsTightening(false)
-            // Flatten to a bitmap before ancestor materials/glass composite.
-            .drawingGroup(opaque: false)
+            // Subtle cross-fade when the face changes with the dial; never
+            // share numericText / monospacedDigit with the time labels.
+            .contentTransition(.opacity)
+            .animation(reduceMotion ? nil : .snappy, value: face)
             .accessibilityLabel(face.accessibilityLabel)
             .accessibilityAddTraits(.isImage)
     }

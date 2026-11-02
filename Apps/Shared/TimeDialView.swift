@@ -21,13 +21,19 @@ struct TimeDialView: View {
         return max(0, min(24 * 60 - stepMinutes, minutes))
     }
 
+    /// Stable numeric driver for digit transitions (minutes since midnight).
+    private var numericValue: Double { Double(minutesFromStart) }
+
     var body: some View {
         VStack(spacing: 16) {
-            Text(timeLabel)
-                .font(.system(.largeTitle, design: .rounded).weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(.primary)
-                .accessibilityLabel("Meeting time \(timeLabel) local")
+            AnimatedNumericText(
+                text: timeLabel,
+                value: numericValue,
+                font: .system(.largeTitle, design: .rounded),
+                weight: .semibold
+            )
+            .foregroundStyle(.primary)
+            .accessibilityLabel("Meeting time \(timeLabel) local")
 
             GeometryReader { geo in
                 let width = geo.size.width
@@ -83,8 +89,6 @@ struct TimeDialView: View {
             .monospacedDigit()
         }
         .padding(.vertical, 8)
-        // Keep dial chrome above any background glass sampling.
-        .compositingGroup()
     }
 
     private var timeLabel: String {
@@ -109,6 +113,8 @@ struct TimeDialView: View {
         let start = calendar.startOfDay(for: selectedDate)
         guard let newDate = calendar.date(byAdding: .minute, value: stepped, to: start) else { return }
         if newDate != anchor {
+            // No withAnimation here — text uses .animation(.snappy, value:) so
+            // detent haptics/sound stay immediate and uncoupled from the flip.
             anchor = newDate
             onStep()
         }
@@ -133,38 +139,47 @@ struct CrownTimeDial: View {
     var onStep: () -> Void
     @State private var crownValue: Double = 0
 
+    private var minutesFromStart: Int {
+        let start = Calendar.current.startOfDay(for: selectedDate)
+        return max(0, Int(anchor.timeIntervalSince(start) / 60))
+    }
+
     var body: some View {
-        Text(label)
-            .font(.title2.monospacedDigit().weight(.semibold))
-            .foregroundStyle(.primary)
-            .focusable(true)
-            .digitalCrownRotation(
-                $crownValue,
-                from: 0,
-                through: Double(24 * 60 / stepMinutes - 1),
-                by: 1,
-                sensitivity: .medium,
-                isContinuous: false,
-                isHapticFeedbackEnabled: true
-            )
-            .onChange(of: crownValue) { _, newValue in
-                let minutes = Int(newValue) * stepMinutes
-                let start = Calendar.current.startOfDay(for: selectedDate)
-                if let date = Calendar.current.date(byAdding: .minute, value: minutes, to: start),
-                   date != anchor {
-                    anchor = date
-                    onStep()
-                }
+        AnimatedNumericText(
+            text: label,
+            value: Double(minutesFromStart),
+            font: .title2,
+            weight: .semibold
+        )
+        .foregroundStyle(.primary)
+        .focusable(true)
+        .digitalCrownRotation(
+            $crownValue,
+            from: 0,
+            through: Double(24 * 60 / stepMinutes - 1),
+            by: 1,
+            sensitivity: .medium,
+            isContinuous: false,
+            isHapticFeedbackEnabled: true
+        )
+        .onChange(of: crownValue) { _, newValue in
+            let minutes = Int(newValue) * stepMinutes
+            let start = Calendar.current.startOfDay(for: selectedDate)
+            if let date = Calendar.current.date(byAdding: .minute, value: minutes, to: start),
+               date != anchor {
+                anchor = date
+                onStep()
             }
-            .onAppear {
-                syncCrown()
-            }
-            .onChange(of: anchor) { _, _ in
-                syncCrown()
-            }
-            .onChange(of: selectedDate) { _, _ in
-                syncCrown()
-            }
+        }
+        .onAppear {
+            syncCrown()
+        }
+        .onChange(of: anchor) { _, _ in
+            syncCrown()
+        }
+        .onChange(of: selectedDate) { _, _ in
+            syncCrown()
+        }
     }
 
     private func syncCrown() {

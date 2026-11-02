@@ -65,13 +65,31 @@ struct TimeFaceTests {
         #expect(TimeFaceEvaluator.face(forHour: -1) == TimeFaceEvaluator.face(forHour: 23))
     }
 
-    @Test("Emoji glyphs are non-empty Unicode")
+    @Test("Emoji glyphs are single valid grapheme clusters from scalar escapes")
     func emojiGlyphs() {
+        let expectedScalars: [TimeFace: UInt32] = [
+            .heartEyes: 0x1F60D,
+            .smiling: 0x1F60A,
+            .neutral: 0x1F610,
+            .yawning: 0x1F971,
+            .sleeping: 0x1F634,
+            .skull: 0x1F480
+        ]
         for face in TimeFace.allCases {
-            #expect(!face.emoji.isEmpty)
-            #expect(face.emoji.unicodeScalars.contains { $0.value > 0xFF })
+            let scalarValue = expectedScalars[face]!
+            let fromScalar = String(UnicodeScalar(scalarValue)!)
+            #expect(face.emoji == fromScalar)
+            // One extended grapheme cluster (not broken surrogates / ZWJ chains).
+            #expect(face.emoji.count == 1)
+            #expect(Array(face.emoji.unicodeScalars).map(\.value) == [scalarValue])
             #expect(!face.accessibilityLabel.isEmpty)
         }
+        #expect(TimeFace.heartEyes.emoji == "\u{1F60D}")
+        #expect(TimeFace.smiling.emoji == "\u{1F60A}")
+        #expect(TimeFace.neutral.emoji == "\u{1F610}")
+        #expect(TimeFace.yawning.emoji == "\u{1F971}")
+        #expect(TimeFace.sleeping.emoji == "\u{1F634}")
+        #expect(TimeFace.skull.emoji == "\u{1F480}")
         #expect(TimeFace.heartEyes.emoji == "😍")
         #expect(TimeFace.smiling.emoji == "😊")
         #expect(TimeFace.neutral.emoji == "😐")

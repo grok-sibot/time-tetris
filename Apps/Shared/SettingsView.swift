@@ -60,7 +60,7 @@ struct SettingsView: View {
 
                 Section("About") {
                     LabeledContent("App", value: "Time Tetris")
-                    LabeledContent("Version", value: "0.2.1")
+                    LabeledContent("Version", value: "0.4.0")
                 }
             }
             .navigationTitle("Settings")
@@ -83,10 +83,6 @@ struct SettingsView: View {
                     Text(face.accessibilityLabel)
                         .font(.body)
                     Spacer()
-                    Text(face.emoji)
-                        .font(.body)
-                        .drawingGroup(opaque: false)
-                        .accessibilityHidden(true)
                 }
             }
         }

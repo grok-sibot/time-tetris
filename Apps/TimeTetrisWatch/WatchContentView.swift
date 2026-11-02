@@ -33,9 +33,12 @@ struct WatchContentView: View {
                             VStack(alignment: .leading) {
                                 Text(row.city.cityName)
                                     .font(.headline)
-                                Text(timeString(row))
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(.secondary)
+                                AnimatedNumericText(
+                                    text: timeString(row),
+                                    value: floor(row.localDate.timeIntervalSinceReferenceDate / 60.0),
+                                    font: .caption
+                                )
+                                .foregroundStyle(.secondary)
                             }
                         }
                         .accessibilityLabel("\(row.city.cityName), \(timeString(row)), \(row.face.accessibilityLabel)")
