@@ -76,19 +76,21 @@ struct ContentView: View {
     }
 
     private var dial: some View {
-        OverlapGlassContainer {
-            TimeDialView(
-                anchor: Binding(
-                    get: { model.anchor },
-                    set: { model.setAnchorStepped(from: $0) }
-                ),
-                selectedDate: model.selectedDate,
-                stepMinutes: model.stepMinutes,
-                onStep: { }
-            )
-            .padding(16)
-            .overlapGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
+        // Do NOT wrap in GlassEffectContainer: that container expands glass
+        // sampling over the subtree and frosts the dial labels/thumb illegibly.
+        // Background-only `.overlapGlass` (same as city rows) keeps Liquid Glass
+        // while leaving the time + ticks crisp.
+        TimeDialView(
+            anchor: Binding(
+                get: { model.anchor },
+                set: { model.setAnchorStepped(from: $0) }
+            ),
+            selectedDate: model.selectedDate,
+            stepMinutes: model.stepMinutes,
+            onStep: { }
+        )
+        .padding(16)
+        .overlapGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private var bestTimes: some View {

@@ -3,9 +3,14 @@ import SwiftUI
 extension View {
     /// Liquid Glass / material **behind** content.
     ///
-    /// Important: apply glass as a background, not via `content.glassEffect`, so
-    /// child views (especially color emoji) are not forced through vibrancy,
-    /// which cannot render emoji glyphs and leaves blank faces.
+    /// Apply glass as a background, not via `content.glassEffect`, so child
+    /// text/emoji are not forced through vibrancy (which blanks color emoji
+    /// and can soften type).
+    ///
+    /// Avoid wrapping a single glass card in `GlassEffectContainer` — that
+    /// container expands sampling over the subtree and can frost labels into
+    /// an illegible blur (seen on the meeting-time dial). Use the container
+    /// only when morphing *multiple* sibling glass pieces together.
     func overlapGlass() -> some View {
         overlapGlass(in: Capsule())
     }
@@ -29,18 +34,6 @@ extension View {
             self.buttonStyle(.glass)
         } else {
             self.buttonStyle(.bordered)
-        }
-    }
-}
-
-struct OverlapGlassContainer<Content: View>: View {
-    @ViewBuilder var content: () -> Content
-
-    var body: some View {
-        if #available(iOS 26.0, macOS 26.0, watchOS 26.0, *) {
-            GlassEffectContainer { content() }
-        } else {
-            content()
         }
     }
 }

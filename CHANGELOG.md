@@ -5,6 +5,12 @@ All notable changes to Overlap are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] — 2026-11-02
+
+### Fixed
+
+- Meeting-time dial was heavily frosted/illegible: it was wrapped in `GlassEffectContainer` as well as background glass, so Liquid Glass sampling blurred the time label, thumb, and tick marks. Use background-only glass (same as city rows). Dial time stays the meeting instant in the device time zone, matching city conversions of the same `Date`.
+
 ## [0.2.0] — 2026-11-02
 
 ### Fixed
@@ -31,5 +37,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Checked-in `Overlap.xcodeproj` using Xcode synchronized folder groups (objectVersion 77)
 - GitHub Actions CI: `swift test`, iOS Simulator, macOS, and watchOS Simulator builds
 
+[0.2.1]: https://github.com/grok-sibot/overlap/releases/tag/v0.2.1
 [0.2.0]: https://github.com/grok-sibot/overlap/releases/tag/v0.2.0
 [0.1.0]: https://github.com/grok-sibot/overlap/releases/tag/v0.1.0

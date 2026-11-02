@@ -60,7 +60,7 @@ struct SettingsView: View {
 
                 Section("About") {
                     LabeledContent("App", value: "Overlap")
-                    LabeledContent("Version", value: "0.2.0")
+                    LabeledContent("Version", value: "0.2.1")
                 }
             }
             .navigationTitle("Settings")

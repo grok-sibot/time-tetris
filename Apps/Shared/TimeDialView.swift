@@ -2,6 +2,9 @@ import SwiftUI
 import OverlapCore
 
 /// Horizontal scrub timeline with stepped detents — the primary meeting-time control.
+///
+/// The large time label is always the meeting instant in the device’s current
+/// time zone (same `Date` the city rows convert into local times).
 struct TimeDialView: View {
     @Binding var anchor: Date
     var selectedDate: Date
@@ -14,7 +17,8 @@ struct TimeDialView: View {
 
     private var minutesFromStart: Int {
         let start = calendar.startOfDay(for: selectedDate)
-        return max(0, min(24 * 60 - stepMinutes, Int(anchor.timeIntervalSince(start) / 60)))
+        let minutes = Int(anchor.timeIntervalSince(start) / 60.0)
+        return max(0, min(24 * 60 - stepMinutes, minutes))
     }
 
     var body: some View {
@@ -22,7 +26,8 @@ struct TimeDialView: View {
             Text(timeLabel)
                 .font(.system(.largeTitle, design: .rounded).weight(.semibold))
                 .monospacedDigit()
-                .accessibilityLabel("Meeting time \(timeLabel)")
+                .foregroundStyle(.primary)
+                .accessibilityLabel("Meeting time \(timeLabel) local")
 
             GeometryReader { geo in
                 let width = geo.size.width
@@ -31,7 +36,6 @@ struct TimeDialView: View {
                         .fill(.quaternary)
                         .frame(height: 10)
 
-                    // Day progress
                     Capsule()
                         .fill(Color.accentColor.opacity(0.35))
                         .frame(width: max(10, thumbX(in: width) + 12), height: 10)
@@ -79,10 +83,15 @@ struct TimeDialView: View {
             .monospacedDigit()
         }
         .padding(.vertical, 8)
+        // Keep dial chrome above any background glass sampling.
+        .compositingGroup()
     }
 
     private var timeLabel: String {
         let f = DateFormatter()
+        f.calendar = calendar
+        f.timeZone = calendar.timeZone
+        f.locale = .current
         f.dateFormat = "HH:mm"
         return f.string(from: anchor)
     }
@@ -127,6 +136,7 @@ struct CrownTimeDial: View {
     var body: some View {
         Text(label)
             .font(.title2.monospacedDigit().weight(.semibold))
+            .foregroundStyle(.primary)
             .focusable(true)
             .digitalCrownRotation(
                 $crownValue,
@@ -147,14 +157,26 @@ struct CrownTimeDial: View {
                 }
             }
             .onAppear {
-                let start = Calendar.current.startOfDay(for: selectedDate)
-                let mins = Int(anchor.timeIntervalSince(start) / 60)
-                crownValue = Double(mins / stepMinutes)
+                syncCrown()
             }
+            .onChange(of: anchor) { _, _ in
+                syncCrown()
+            }
+            .onChange(of: selectedDate) { _, _ in
+                syncCrown()
+            }
+    }
+
+    private func syncCrown() {
+        let start = Calendar.current.startOfDay(for: selectedDate)
+        let mins = max(0, Int(anchor.timeIntervalSince(start) / 60))
+        crownValue = Double(mins / max(stepMinutes, 1))
     }
 
     private var label: String {
         let f = DateFormatter()
+        f.calendar = .current
+        f.timeZone = Calendar.current.timeZone
         f.dateFormat = "HH:mm"
         return f.string(from: anchor)
     }
