@@ -83,7 +83,7 @@ struct CityRowView: View {
             CityRowView(row: CityLocalTime(
                 city: city,
                 localDate: now,
-                face: TimeFace.face(forHour: hour, thresholds: engine.thresholds),
+                face: TimeFaceEvaluator.face(forHour: hour, thresholds: engine.thresholds),
                 dayOffset: 0
             ))
         }
