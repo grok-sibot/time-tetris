@@ -1,0 +1,40 @@
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xccheckout
+*.moved-aside
+*.xcuserstate
+*.xcscmblueprint
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+Package.resolved
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# IDEs
+.idea/
+*.swp
+*~
+
+# Secrets / signing
+*.p12
+*.mobileprovision
+*.provisionprofile
+Secrets.xcconfig
+Local.xcconfig
+
+# Misc
+*.log
+tmp/
