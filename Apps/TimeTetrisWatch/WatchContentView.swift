@@ -24,6 +24,7 @@ struct WatchContentView: View {
                         ),
                         selectedDate: model.selectedDate,
                         stepMinutes: model.stepMinutes,
+                        hourStyle: model.hourStyle,
                         onStep: { } // detentTick already bumped in setAnchorStepped
                     )
                     .frame(maxWidth: .infinity)
@@ -32,27 +33,14 @@ struct WatchContentView: View {
 
                 Section("Cities") {
                     ForEach(model.liveRows) { row in
-                        HStack {
-                            FaceView(face: row.face, size: 22)
-                            VStack(alignment: .leading) {
-                                Text(row.city.cityName)
-                                    .font(.headline)
-                                AnimatedNumericText(
-                                    text: timeString(row),
-                                    value: floor(row.localDate.timeIntervalSinceReferenceDate / 60.0),
-                                    font: .caption
-                                )
-                                .foregroundStyle(.secondary)
+                        watchCityRow(row)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    remove(row.city.timeZoneIdentifier)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
                             }
-                        }
-                        .accessibilityLabel("\(row.city.cityName), \(timeString(row)), \(row.face.accessibilityLabel)")
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) {
-                                remove(row.city.timeZoneIdentifier)
-                            } label: {
-                                Label("Delete", systemImage: "trash")
-                            }
-                        }
                     }
                     .onDelete(perform: deleteCities)
                 }
@@ -60,7 +48,7 @@ struct WatchContentView: View {
                 if model.showBestTimes, !model.bestHours.isEmpty {
                     Section("Best") {
                         ForEach(model.bestHours, id: \.self) { hour in
-                            Button(String(format: "%02d:00", hour)) {
+                            Button(TimeTextFormatting.hourLabel(hour: hour, style: model.hourStyle).display) {
                                 model.applyHour(hour)
                             }
                         }
@@ -87,8 +75,44 @@ struct WatchContentView: View {
         }
     }
 
+
+    @ViewBuilder
+    private func watchCityRow(_ row: CityLocalTime) -> some View {
+        let formatted = TimeTextFormatting.clockTime(
+            date: row.localDate,
+            timeZone: row.city.timeZone ?? .current,
+            style: model.hourStyle
+        )
+        HStack {
+            FaceView(face: row.face, size: 22)
+            VStack(alignment: .leading) {
+                Text(row.city.cityName)
+                    .font(.headline)
+                HStack(spacing: 2) {
+                    ClockTimeLabel(
+                        formatted: formatted,
+                        value: floor(row.localDate.timeIntervalSinceReferenceDate / 60.0),
+                        digitFont: .caption,
+                        periodFont: .caption2
+                    )
+                    if !row.dayOffsetLabel.isEmpty {
+                        Text(row.dayOffsetLabel)
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                    }
+                }
+                .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityLabel("\(row.city.cityName), \(timeString(row)), \(row.face.accessibilityLabel)")
+    }
+
     private func timeString(_ row: CityLocalTime) -> String {
-        let time = TimeDisplayFormatters.time(timeZone: row.city.timeZone).string(from: row.localDate)
+        let time = TimeTextFormatting.clockTime(
+            date: row.localDate,
+            timeZone: row.city.timeZone ?? .current,
+            style: model.hourStyle
+        ).display
         let offset = row.dayOffsetLabel.isEmpty ? "" : " \(row.dayOffsetLabel)"
         return time + offset
     }

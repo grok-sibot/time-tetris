@@ -41,6 +41,10 @@ final class TimeTetrisViewModel: ObservableObject {
     @Published var showBestTimes: Bool {
         didSet { UserDefaults.standard.set(showBestTimes, forKey: Keys.showBestTimes) }
     }
+    /// When true, clocks use `HH:mm`; when false, `h:mm am/pm`. Defaults to the system locale.
+    @Published var uses24HourClock: Bool {
+        didSet { UserDefaults.standard.set(uses24HourClock, forKey: Keys.uses24HourClock) }
+    }
     @Published var stepMinutes: Int = 15
     @Published var detentTick: Int = 0
 
@@ -59,6 +63,7 @@ final class TimeTetrisViewModel: ObservableObject {
         static let thresholds = "timetetris.thresholds"
         static let sound = "timetetris.soundEnabled"
         static let showBestTimes = "timetetris.showBestTimes"
+        static let uses24HourClock = "timetetris.uses24HourClock"
         static let cities = "timetetris.cityIdentifiers"
     }
 
@@ -78,6 +83,11 @@ final class TimeTetrisViewModel: ObservableObject {
         }
         self.soundEnabled = UserDefaults.standard.object(forKey: Keys.sound) as? Bool ?? true
         self.showBestTimes = UserDefaults.standard.object(forKey: Keys.showBestTimes) as? Bool ?? true
+        if UserDefaults.standard.object(forKey: Keys.uses24HourClock) != nil {
+            self.uses24HourClock = UserDefaults.standard.bool(forKey: Keys.uses24HourClock)
+        } else {
+            self.uses24HourClock = TimeHourStyle.systemDefault().uses24HourClock
+        }
         self.anchor = MeetingTimeEngine(thresholds: thresholds, stepMinutes: 15).snap(now)
     }
 
@@ -116,8 +126,10 @@ final class TimeTetrisViewModel: ObservableObject {
         refreshBestHours(cities: cities)
     }
 
+    var hourStyle: TimeHourStyle { TimeHourStyle(uses24HourClock: uses24HourClock) }
+
     func shareText(cities: [CityTimeZone]) -> String {
-        engine.shareText(cities: cities, anchor: anchor)
+        engine.shareText(cities: cities, anchor: anchor, hourStyle: hourStyle)
     }
 
     func applyHour(_ hour: Int) {

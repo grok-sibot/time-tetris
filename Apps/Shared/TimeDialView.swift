@@ -9,6 +9,7 @@ struct TimeDialView: View {
     @Binding var anchor: Date
     var selectedDate: Date
     var stepMinutes: Int
+    var hourStyle: TimeHourStyle = .systemDefault()
     var onStep: () -> Void
 
     @State private var dragStart: Date?
@@ -24,16 +25,30 @@ struct TimeDialView: View {
     /// Stable numeric driver for digit transitions (minutes since midnight).
     private var numericValue: Double { Double(minutesFromStart) }
 
+    private var formatted: FormattedClockTime {
+        TimeTextFormatting.clockTime(
+            date: anchor,
+            timeZone: calendar.timeZone,
+            style: hourStyle
+        )
+    }
+
+    private var endpoints: (start: String, mid: String, end: String) {
+        TimeTextFormatting.dialEndpointLabels(style: hourStyle)
+    }
+
     var body: some View {
         VStack(spacing: 16) {
-            AnimatedNumericText(
-                text: timeLabel,
+            ClockTimeLabel(
+                formatted: formatted,
                 value: numericValue,
-                font: .system(.largeTitle, design: .rounded),
-                weight: .semibold
+                digitFont: .system(.largeTitle, design: .rounded),
+                digitWeight: .semibold,
+                periodFont: .title2,
+                periodWeight: .semibold
             )
             .foregroundStyle(.primary)
-            .accessibilityLabel("Meeting time \(timeLabel) local")
+            .accessibilityLabel("Meeting time \(formatted.display) local")
 
             GeometryReader { geo in
                 let width = geo.size.width
@@ -79,18 +94,18 @@ struct TimeDialView: View {
             }
             .frame(height: 44)
             .accessibilityLabel("Time dial")
-            .accessibilityValue(timeLabel)
+            .accessibilityValue(formatted.display)
             .accessibilityAdjustableAction { direction in
                 let delta = direction == .increment ? stepMinutes : -stepMinutes
                 nudge(by: delta)
             }
 
             HStack {
-                Text("00:00")
+                Text(endpoints.start)
                 Spacer()
-                Text("12:00")
+                Text(endpoints.mid)
                 Spacer()
-                Text("24:00")
+                Text(endpoints.end)
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -121,10 +136,6 @@ struct TimeDialView: View {
             }
         }
         .frame(width: size.width, height: size.height)
-    }
-
-    private var timeLabel: String {
-        TimeDisplayFormatters.time(timeZone: calendar.timeZone).string(from: anchor)
     }
 
     private func thumbX(in width: CGFloat) -> CGFloat {
@@ -163,6 +174,7 @@ struct CrownTimeDial: View {
     @Binding var anchor: Date
     var selectedDate: Date
     var stepMinutes: Int
+    var hourStyle: TimeHourStyle = .systemDefault()
     var onStep: () -> Void
     @State private var crownValue: Double = 0
 
@@ -171,12 +183,22 @@ struct CrownTimeDial: View {
         return max(0, Int(anchor.timeIntervalSince(start) / 60))
     }
 
+    private var formatted: FormattedClockTime {
+        TimeTextFormatting.clockTime(
+            date: anchor,
+            timeZone: Calendar.current.timeZone,
+            style: hourStyle
+        )
+    }
+
     var body: some View {
-        AnimatedNumericText(
-            text: label,
+        ClockTimeLabel(
+            formatted: formatted,
             value: Double(minutesFromStart),
-            font: .title2,
-            weight: .semibold
+            digitFont: .title2,
+            digitWeight: .semibold,
+            periodFont: .footnote,
+            periodWeight: .semibold
         )
         .foregroundStyle(.primary)
         .focusable(true)
@@ -213,10 +235,6 @@ struct CrownTimeDial: View {
         let start = Calendar.current.startOfDay(for: selectedDate)
         let mins = max(0, Int(anchor.timeIntervalSince(start) / 60))
         crownValue = Double(mins / max(stepMinutes, 1))
-    }
-
-    private var label: String {
-        TimeDisplayFormatters.time(timeZone: Calendar.current.timeZone).string(from: anchor)
     }
 }
 #endif

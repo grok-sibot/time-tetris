@@ -3,11 +3,16 @@ import TimeTetrisCore
 
 struct CityRowView: View {
     let row: CityLocalTime
+    var hourStyle: TimeHourStyle = .systemDefault()
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var timeText: String {
-        TimeDisplayFormatters.time(timeZone: row.city.timeZone).string(from: row.localDate)
+    private var formatted: FormattedClockTime {
+        TimeTextFormatting.clockTime(
+            date: row.localDate,
+            timeZone: row.city.timeZone ?? .current,
+            style: hourStyle
+        )
     }
 
     private var weekdayText: String {
@@ -35,11 +40,13 @@ struct CityRowView: View {
             Spacer(minLength: 8)
 
             VStack(alignment: .trailing, spacing: 2) {
-                AnimatedNumericText(
-                    text: timeText,
+                ClockTimeLabel(
+                    formatted: formatted,
                     value: timeNumericValue,
-                    font: .title3,
-                    weight: .medium
+                    digitFont: .title3,
+                    digitWeight: .medium,
+                    periodFont: .caption,
+                    periodWeight: .medium
                 )
                 HStack(spacing: 4) {
                     Text(weekdayText)
@@ -59,7 +66,7 @@ struct CityRowView: View {
         .padding(.horizontal, 14)
         .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(row.city.cityName), \(timeText), \(weekdayText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
+        .accessibilityLabel("\(row.city.cityName), \(formatted.display), \(weekdayText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
     }
 }
 
@@ -79,7 +86,7 @@ struct CityRowView: View {
                 localDate: now,
                 face: TimeFaceEvaluator.face(forHour: hour, thresholds: engine.thresholds),
                 dayOffset: 0
-            ))
+            ), hourStyle: .twelve)
         }
     }
     .padding()

@@ -27,7 +27,9 @@ struct ContentView: View {
             listBody
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                .environment(\.timeHourStyle, model.hourStyle)
                 .animation(.snappy, value: model.showBestTimes)
+                .animation(.snappy, value: model.uses24HourClock)
                 #if os(iOS)
                 // Must wrap the List that owns ForEach.onMove so Edit/Done and
                 // the system reorder handles share the same editMode binding.
@@ -87,7 +89,8 @@ struct ContentView: View {
                         set: { model.setAnchorStepped(from: $0) }
                     ),
                     selectedDate: model.selectedDate,
-                    stepMinutes: model.stepMinutes
+                    stepMinutes: model.stepMinutes,
+                    hourStyle: model.hourStyle
                 )
                 .listRowInsets(cardInsets)
                 .listRowBackground(Color.clear)
@@ -96,7 +99,7 @@ struct ContentView: View {
 
             if model.showBestTimes {
                 Section {
-                    BestTimesView(hours: model.bestHours) { hour in
+                    BestTimesView(hours: model.bestHours, hourStyle: model.hourStyle) { hour in
                         model.applyHour(hour)
                     }
                     .listRowInsets(cardInsets)
@@ -168,7 +171,7 @@ struct ContentView: View {
 
     @ViewBuilder
     private func cityRow(_ row: CityLocalTime) -> some View {
-        CityRowView(row: row)
+        CityRowView(row: row, hourStyle: model.hourStyle)
             .listRowInsets(cardInsets)
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
@@ -269,12 +272,14 @@ private struct DialCard: View {
     @Binding var anchor: Date
     var selectedDate: Date
     var stepMinutes: Int
+    var hourStyle: TimeHourStyle
 
     var body: some View {
         TimeDialView(
             anchor: $anchor,
             selectedDate: selectedDate,
             stepMinutes: stepMinutes,
+            hourStyle: hourStyle,
             onStep: { }
         )
         .padding(16)

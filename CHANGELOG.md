@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 5)
+
+- Settings toggle **24-hour time** (UserDefaults / AppStorage key `timetetris.uses24HourClock`, shared with watch like Show best times); defaults to the system locale’s hour cycle when unset
+- In 12-hour mode every clock shows lowercase am/pm: main dial, city rows, best-time chips, dial endpoint labels, watch crown dial / rows / best chips, Settings comfort steppers, and share text
+- Digits keep `monospacedDigit` + `numericText` flip via `ClockTimeLabel`; am/pm is a smaller secondary suffix
+- Formatting lives in `TimeTetrisCore.TimeTextFormatting` with unit tests for both modes
+- Build number (`CURRENT_PROJECT_VERSION`) bumped to **5** (marketing version remains 1.0)
+
 ### Changed (build 4)
 
 - City rows use the same horizontal `listRowInsets` (20pt) as the dial, Best times card, and Add button so margins match
@@ -38,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Weekday labels use the full localized name (`EEEE`), e.g. Monday instead of Mon
-- Marketing version set to **1.0**; `CURRENT_PROJECT_VERSION` (build number) starts at 1 and is bumped on every update (now **4**)
+- Marketing version set to **1.0**; `CURRENT_PROJECT_VERSION` (build number) starts at 1 and is bumped on every update (now **5**)
 - Dial scrubbing stays smoother: cached `DateFormatter`s, live city rows refresh on detent without recomputing best-times, haptic/sound stay on 15-minute steps only
 
 ### Performance

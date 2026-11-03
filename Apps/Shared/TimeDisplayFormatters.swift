@@ -1,30 +1,45 @@
 import Foundation
+import SwiftUI
+import TimeTetrisCore
 
-/// Cached `DateFormatter`s for dial and city rows.
-///
-/// Creating a `DateFormatter` on every SwiftUI `body` call is expensive and
-/// stalls the main thread while the dial is scrubbed. Formatters are not
-/// thread-safe, so this cache is `@MainActor` and only used from views.
+private struct HourStyleKey: EnvironmentKey {
+    static let defaultValue = TimeHourStyle.systemDefault()
+}
+
+extension EnvironmentValues {
+    /// App-wide 12/24-hour preference (Settings → dial, rows, chips, share).
+    var timeHourStyle: TimeHourStyle {
+        get { self[HourStyleKey.self] }
+        set { self[HourStyleKey.self] = newValue }
+    }
+}
+
+/// Thin UI helpers around `TimeTextFormatting` (kept `@MainActor` for view call sites).
 @MainActor
 enum TimeDisplayFormatters {
-    private static var timeByZone: [String: DateFormatter] = [:]
-    private static var weekdayByZone: [String: DateFormatter] = [:]
-
-    /// Local clock time as `HH:mm`.
-    static func time(timeZone: TimeZone?) -> DateFormatter {
-        let key = timeZone?.identifier ?? Calendar.current.timeZone.identifier
-        if let cached = timeByZone[key] { return cached }
-        let formatter = DateFormatter()
-        formatter.locale = .current
-        formatter.calendar = Calendar.current
-        formatter.timeZone = timeZone ?? Calendar.current.timeZone
-        formatter.dateFormat = "HH:mm"
-        timeByZone[key] = formatter
-        return formatter
+    static func clock(
+        date: Date,
+        timeZone: TimeZone?,
+        style: TimeHourStyle
+    ) -> FormattedClockTime {
+        TimeTextFormatting.clockTime(
+            date: date,
+            timeZone: timeZone ?? .current,
+            style: style
+        )
     }
 
-    /// Full localized weekday name (`EEEE`), e.g. "Monday".
     static func weekday(timeZone: TimeZone?) -> DateFormatter {
+        // Weekday formatters are still cached — they don’t depend on hour style.
+        WeekdayCache.formatter(timeZone: timeZone)
+    }
+}
+
+@MainActor
+private enum WeekdayCache {
+    private static var weekdayByZone: [String: DateFormatter] = [:]
+
+    static func formatter(timeZone: TimeZone?) -> DateFormatter {
         let key = timeZone?.identifier ?? Calendar.current.timeZone.identifier
         if let cached = weekdayByZone[key] { return cached }
         let formatter = DateFormatter()

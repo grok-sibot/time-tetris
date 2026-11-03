@@ -1,7 +1,9 @@
 import SwiftUI
+import TimeTetrisCore
 
 struct BestTimesView: View {
     let hours: [Int]
+    var hourStyle: TimeHourStyle = .systemDefault()
     var onSelect: (Int) -> Void
 
     var body: some View {
@@ -22,16 +24,17 @@ struct BestTimesView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(hours, id: \.self) { hour in
+                            let label = TimeTextFormatting.hourLabel(hour: hour, style: hourStyle)
                             Button {
                                 onSelect(hour)
                             } label: {
-                                Text(String(format: "%02d:00", hour))
+                                Text(label.display)
                                     .font(.subheadline.monospacedDigit().weight(.medium))
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 8)
                             }
                             .timeTetrisGlassButton()
-                            .accessibilityLabel("Best time \(hour) hundred hours")
+                            .accessibilityLabel("Best time \(label.display)")
                         }
                     }
                     .containerRelativeFrame(.horizontal, alignment: .center)

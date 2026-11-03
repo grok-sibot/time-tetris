@@ -66,6 +66,8 @@ jobs:
           xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
           xcrun simctl install "$DEVICE_ID" "$APP"
+          # Prefer 12-hour clocks in CI screenshots so am/pm is visible.
+          xcrun simctl spawn "$DEVICE_ID" defaults write com.sighmon.timetetris timetetris.uses24HourClock -bool false
           xcrun simctl launch "$DEVICE_ID" com.sighmon.timetetris
           sleep 6
           xcrun simctl io "$DEVICE_ID" screenshot time-tetris-screenshot.png
@@ -85,6 +87,7 @@ jobs:
           xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
           xcrun simctl install "$DEVICE_ID" "$APP"
+          xcrun simctl spawn "$DEVICE_ID" defaults write com.sighmon.timetetris timetetris.uses24HourClock -bool false
           xcrun simctl launch "$DEVICE_ID" com.sighmon.timetetris
           sleep 6
           xcrun simctl io "$DEVICE_ID" screenshot time-tetris-ipad-screenshot.png

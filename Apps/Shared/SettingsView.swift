@@ -11,12 +11,13 @@ struct SettingsView: View {
                 Section {
                     Toggle("Click sound", isOn: $model.soundEnabled)
                     Toggle("Show best times", isOn: $model.showBestTimes)
+                    Toggle("24-hour time", isOn: $model.uses24HourClock)
                     #if os(watchOS)
-                    Text("Digital Crown provides haptics while scrubbing time.")
+                    Text("Digital Crown provides haptics while scrubbing time. 24-hour time defaults to your system preference.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     #else
-                    Text("A light haptic and soft click play on each dial step. Best times can be hidden from the main screen.")
+                    Text("A light haptic and soft click play on each dial step. Best times can be hidden from the main screen. 24-hour time defaults to your system preference; turn it off to show am/pm on every clock.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     #endif
@@ -104,7 +105,10 @@ struct SettingsView: View {
             HStack {
                 Text(title)
                 Spacer()
-                Text(String(format: "%02d:00", value.wrappedValue % 24))
+                Text(TimeTextFormatting.hourLabel(
+                    hour: value.wrappedValue % 24,
+                    style: model.hourStyle
+                ).display)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }

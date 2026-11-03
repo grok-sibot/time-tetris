@@ -149,7 +149,8 @@ public struct MeetingTimeEngine: Sendable {
         cities: [CityTimeZone],
         anchor: Date,
         referenceTimeZone: TimeZone = .current,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        hourStyle: TimeHourStyle = .systemDefault()
     ) -> String {
         let here = CityTimeZone(timeZoneIdentifier: referenceTimeZone.identifier)
         let others = cities.filter { $0.timeZoneIdentifier != here.timeZoneIdentifier }
@@ -160,17 +161,25 @@ public struct MeetingTimeEngine: Sendable {
             referenceTimeZone: referenceTimeZone,
             calendar: calendar
         )
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateFormatter.dateStyle = .medium
+        dateFormatter.timeStyle = .none
 
         var lines: [String] = ["Time Tetris meeting time"]
         for (index, row) in liveRows.enumerated() {
-            formatter.timeZone = row.city.timeZone
+            let zone = row.city.timeZone ?? referenceTimeZone
+            dateFormatter.timeZone = zone
             let face = row.face.emoji
             let offset = row.dayOffsetLabel.isEmpty ? "" : " (\(row.dayOffsetLabel))"
             let label = index == 0 ? "\(row.city.cityName) (you)" : row.city.cityName
-            lines.append("\(face) \(label): \(formatter.string(from: row.localDate))\(offset)")
+            let clock = TimeTextFormatting.clockTime(
+                date: row.localDate,
+                timeZone: zone,
+                style: hourStyle
+            ).display
+            let day = dateFormatter.string(from: row.localDate)
+            lines.append("\(face) \(label): \(day), \(clock)\(offset)")
         }
         return lines.joined(separator: "\n")
     }
