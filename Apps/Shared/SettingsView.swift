@@ -10,12 +10,13 @@ struct SettingsView: View {
             Form {
                 Section {
                     Toggle("Click sound", isOn: $model.soundEnabled)
+                    Toggle("Show best times", isOn: $model.showBestTimes)
                     #if os(watchOS)
                     Text("Digital Crown provides haptics while scrubbing time.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     #else
-                    Text("A light haptic and soft click play on each dial step.")
+                    Text("A light haptic and soft click play on each dial step. Best times can be hidden from the main screen.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     #endif
@@ -58,9 +59,18 @@ struct SettingsView: View {
                     Text("💀 really bad overnight core, 🥱 early/late shoulders, 😴 other night hours.")
                 }
 
-                Section("About") {
+                Section {
                     LabeledContent("App", value: "Time Tetris")
-                    LabeledContent("Version", value: "0.4.0")
+                    LabeledContent("Version", value: AppVersion.displayString)
+                } header: {
+                    Text("About")
+                } footer: {
+                    Text(AppVersion.displayString)
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
+                        .font(.footnote)
+                        .foregroundStyle(.tertiary)
+                        .padding(.top, 4)
                 }
             }
             .navigationTitle("Settings")

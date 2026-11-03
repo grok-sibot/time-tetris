@@ -36,6 +36,10 @@ final class TimeTetrisViewModel: ObservableObject {
     @Published var soundEnabled: Bool {
         didSet { UserDefaults.standard.set(soundEnabled, forKey: Keys.sound) }
     }
+    /// When false, the Best times card is hidden (subtle animation in the UI).
+    @Published var showBestTimes: Bool {
+        didSet { UserDefaults.standard.set(showBestTimes, forKey: Keys.showBestTimes) }
+    }
     @Published var stepMinutes: Int = 15
     @Published var detentTick: Int = 0
 
@@ -48,6 +52,7 @@ final class TimeTetrisViewModel: ObservableObject {
     private enum Keys {
         static let thresholds = "timetetris.thresholds"
         static let sound = "timetetris.soundEnabled"
+        static let showBestTimes = "timetetris.showBestTimes"
         static let cities = "timetetris.cityIdentifiers"
     }
 
@@ -66,6 +71,7 @@ final class TimeTetrisViewModel: ObservableObject {
             self.thresholds = .default
         }
         self.soundEnabled = UserDefaults.standard.object(forKey: Keys.sound) as? Bool ?? true
+        self.showBestTimes = UserDefaults.standard.object(forKey: Keys.showBestTimes) as? Bool ?? true
         self.anchor = MeetingTimeEngine(thresholds: thresholds, stepMinutes: 15).snap(now)
     }
 

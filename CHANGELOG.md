@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 3)
+
+- Best times card (and its empty-state copy) is centred horizontally and stretches to the same width as neighbouring rows on iPhone, iPad, and Mac
+- Settings toggle **Show best times** (default on, `UserDefaults` key `timetetris.showBestTimes`); hiding the card uses a subtle animation; watch Best section respects the same preference
+- Settings version reads `CFBundleShortVersionString` + `CFBundleVersion` from `Bundle.main` as `1.0 (3)` — never hardcoded
+- City list uses native Edit-mode reorder drag handles (`EditButton` + `editMode` + `ForEach.onMove`) and native swipe / Edit-mode delete (`onDelete` + destructive `swipeActions`); removed custom `.draggable` / `.dropDestination` so they no longer fight `onMove`; macOS keeps context-menu Delete; glass stays on row content with clear `listRowBackground` so system controls aren’t blocked
+- Build number (`CURRENT_PROJECT_VERSION`) bumped to **3** (marketing version remains 1.0)
+
 ### Changed (build 2)
+
 
 - Dial tick marks sit behind the slider track/thumb (ZStack), centred on the track and lengthened so they peek above and below; hourly ticks stay longer/bolder, all secondary-coloured
 - Removed the large “Time Tetris” navigation title on iOS / iPad / macOS; centred `AppIconMark` (combined Design/AppIcon layers on #0a0a0a) in the toolbar via `.principal`, ~30pt with continuous rounded-rectangle mask; window/scene title and accessibility label retained
@@ -22,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Weekday labels use the full localized name (`EEEE`), e.g. Monday instead of Mon
-- Marketing version set to **1.0**; `CURRENT_PROJECT_VERSION` (build number) starts at 1 and is bumped on every update (now **2**)
+- Marketing version set to **1.0**; `CURRENT_PROJECT_VERSION` (build number) starts at 1 and is bumped on every update (now **3**)
 - Dial scrubbing stays smoother: cached `DateFormatter`s, live city rows refresh on detent without recomputing best-times, haptic/sound stay on 15-minute steps only
 
 ### Performance

@@ -78,7 +78,7 @@ python3 scripts/generate_click.py
 
 ## Versioning
 
-- `MARKETING_VERSION` (CFBundleShortVersionString) is the user-facing version — currently **1.0** (build **2**).
+- `MARKETING_VERSION` (CFBundleShortVersionString) is the user-facing version — currently **1.0** (build **3**).
 - `CURRENT_PROJECT_VERSION` (CFBundleVersion) is the **build number**. Start at 1 and **increment it on every update** you upload to TestFlight or the App Store (Debug and Release for TimeTetris, TimeTetrisMac, and TimeTetrisWatch).
 - Record notable changes in [CHANGELOG.md](CHANGELOG.md).
 

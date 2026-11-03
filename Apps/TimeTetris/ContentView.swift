@@ -11,9 +11,6 @@ struct ContentView: View {
     #if os(iOS)
     @State private var editMode: EditMode = .inactive
     #endif
-    /// Tracks which city id is mid-drag for drop highlighting.
-    @State private var draggingCityID: String?
-    @State private var dropTargetCityID: String?
 
     private var cities: [CityTimeZone] { saved.map(\.asCity) }
 
@@ -39,13 +36,15 @@ struct ContentView: View {
                         .listRowSeparator(.hidden)
                 }
 
-                Section {
-                    BestTimesView(hours: model.bestHours) { hour in
-                        model.applyHour(hour)
+                if model.showBestTimes {
+                    Section {
+                        BestTimesView(hours: model.bestHours) { hour in
+                            model.applyHour(hour)
+                        }
+                        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
                 }
 
                 Section {
@@ -70,6 +69,7 @@ struct ContentView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .animation(.snappy, value: model.showBestTimes)
             #if os(iOS)
             .environment(\.editMode, $editMode)
             #endif
@@ -145,17 +145,19 @@ struct ContentView: View {
 
     @ViewBuilder
     private func cityRow(_ row: CityLocalTime) -> some View {
+        // Glass is on the row content only; clear list chrome leaves room for the
+        // system Edit-mode delete control and reorder drag handle.
         CityRowView(row: row)
-            .opacity(draggingCityID == row.id ? 0.55 : 1)
-            .overlay {
-                if dropTargetCityID == row.id {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.7), lineWidth: 2)
-                }
-            }
-            .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
+            .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 8))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
+            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                Button(role: .destructive) {
+                    remove(row.city.timeZoneIdentifier)
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+            }
             .contextMenu {
                 Button(role: .destructive) {
                     remove(row.city.timeZoneIdentifier)
@@ -163,32 +165,6 @@ struct ContentView: View {
                     Label("Delete", systemImage: "trash")
                 }
             }
-            .draggable(row.id) {
-                CityRowView(row: row)
-                    .frame(width: 320)
-                    .opacity(0.9)
-                    .onAppear { draggingCityID = row.id }
-            }
-            .dropDestination(for: String.self) { items, _ in
-                defer {
-                    draggingCityID = nil
-                    dropTargetCityID = nil
-                }
-                guard let fromID = items.first else { return false }
-                reorder(draggedID: fromID, targetID: row.id)
-                #if os(iOS)
-                editMode = .inactive
-                #endif
-                return true
-            } isTargeted: { targeted in
-                if targeted {
-                    dropTargetCityID = row.id
-                } else if dropTargetCityID == row.id {
-                    dropTargetCityID = nil
-                }
-            }
-            // Long-press drag uses `.draggable` (system long-press). EditButton /
-            // `.onMove` remains as an accessibility / macOS path.
     }
 
     private var dateChooser: some View {
@@ -247,21 +223,6 @@ struct ContentView: View {
     private func moveCities(from source: IndexSet, to destination: Int) {
         var ordered = Array(saved)
         ordered.move(fromOffsets: source, toOffset: destination)
-        reindex(ordered)
-        try? modelContext.save()
-        #if os(iOS)
-        editMode = .inactive
-        #endif
-    }
-
-    private func reorder(draggedID: String, targetID: String) {
-        guard draggedID != targetID else { return }
-        var ordered = Array(saved)
-        guard let from = ordered.firstIndex(where: { $0.timeZoneIdentifier == draggedID }),
-              let to = ordered.firstIndex(where: { $0.timeZoneIdentifier == targetID })
-        else { return }
-        let item = ordered.remove(at: from)
-        ordered.insert(item, at: to)
         reindex(ordered)
         try? modelContext.save()
     }

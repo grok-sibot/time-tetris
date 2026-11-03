@@ -5,16 +5,19 @@ struct BestTimesView: View {
     var onSelect: (Int) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .center, spacing: 10) {
             Label("Best times", systemImage: "sparkles")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
 
             if hours.isEmpty {
                 Text("No hour where everyone is at least smiling. Try fewer cities or adjust comfort hours.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -31,9 +34,11 @@ struct BestTimesView: View {
                             .accessibilityLabel("Best time \(hour) hundred hours")
                         }
                     }
+                    .containerRelativeFrame(.horizontal, alignment: .center)
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .center)
         .padding(14)
         .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }

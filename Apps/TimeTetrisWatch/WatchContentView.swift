@@ -57,7 +57,7 @@ struct WatchContentView: View {
                     .onDelete(perform: deleteCities)
                 }
 
-                if !model.bestHours.isEmpty {
+                if model.showBestTimes, !model.bestHours.isEmpty {
                     Section("Best") {
                         ForEach(model.bestHours, id: \.self) { hour in
                             Button(String(format: "%02d:00", hour)) {
@@ -65,6 +65,7 @@ struct WatchContentView: View {
                             }
                         }
                     }
+                    .animation(.snappy, value: model.showBestTimes)
                 }
             }
             .navigationTitle("Time Tetris")
