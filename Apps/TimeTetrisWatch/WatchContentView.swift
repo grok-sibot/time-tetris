@@ -7,7 +7,6 @@ struct WatchContentView: View {
     @Query(sort: \SavedCity.sortIndex) private var saved: [SavedCity]
     @StateObject private var model = TimeTetrisViewModel()
     @State private var showPicker = false
-    @State private var editMode: EditMode = .inactive
 
     private var cities: [CityTimeZone] { saved.map(\.asCity) }
 
@@ -44,7 +43,7 @@ struct WatchContentView: View {
                             }
                     }
                     .onDelete(perform: deleteCities)
-                    .onMove(perform: moveCities)
+                    // watchOS has no EditMode / native List reorder handles — swipe delete only.
 
                     Button {
                         showPicker = true
@@ -67,16 +66,6 @@ struct WatchContentView: View {
                 }
             }
             // Intentionally no .navigationTitle — more room for dial + cities.
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button(editMode.isEditing ? "Done" : "Edit") {
-                        withAnimation {
-                            editMode = editMode.isEditing ? .inactive : .active
-                        }
-                    }
-                }
-            }
-            .environment(\.editMode, $editMode)
             .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
             .sheet(isPresented: $showPicker) {
                 CityPickerView(existing: Set(cities.map(\.timeZoneIdentifier))) { city in
@@ -159,13 +148,6 @@ struct WatchContentView: View {
     private func deleteCities(at offsets: IndexSet) {
         let ids = offsets.map { saved[$0].timeZoneIdentifier }
         for id in ids { remove(id) }
-    }
-
-    private func moveCities(from source: IndexSet, to destination: Int) {
-        var ordered = Array(saved)
-        ordered.move(fromOffsets: source, toOffset: destination)
-        reindex(ordered)
-        try? modelContext.save()
     }
 
     private func reindex(_ ordered: [SavedCity]) {
