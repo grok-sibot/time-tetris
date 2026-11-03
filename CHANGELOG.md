@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 6)
+
+- watchOS: tap the meeting time to arm Digital Crown scrubbing — `#ff1a1a` outline/glow while focused; tap again or move focus elsewhere to exit; 15-minute crown detents with haptics; rows still stagger like iPhone
+- watchOS: **Add City** button opens the shared `CityPickerView` search sheet; new cities persist via SwiftData `SavedCity` / `sortIndex`
+- watchOS: swipe-to-delete kept; Edit/Done + `onMove` reorder where watchOS List edit mode allows
+- watchOS: removed the navigation title
+- CI captures an Apple Watch simulator screenshot artifact (`time-tetris-watch-screenshot`)
+- Build number (`CURRENT_PROJECT_VERSION`) bumped to **6** (marketing version remains 1.0)
+
 ### Changed (build 5)
 
 - Settings toggle **24-hour time** (UserDefaults / AppStorage key `timetetris.uses24HourClock`, shared with watch like Show best times); defaults to the system locale’s hour cycle when unset

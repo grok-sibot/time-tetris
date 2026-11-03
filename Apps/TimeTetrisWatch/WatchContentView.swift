@@ -6,6 +6,8 @@ struct WatchContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \SavedCity.sortIndex) private var saved: [SavedCity]
     @StateObject private var model = TimeTetrisViewModel()
+    @State private var showPicker = false
+    @State private var editMode: EditMode = .inactive
 
     private var cities: [CityTimeZone] { saved.map(\.asCity) }
 
@@ -27,11 +29,10 @@ struct WatchContentView: View {
                         hourStyle: model.hourStyle,
                         onStep: { } // detentTick already bumped in setAnchorStepped
                     )
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 4)
+                    .listRowBackground(Color.clear)
                 }
 
-                Section("Cities") {
+                Section {
                     ForEach(model.liveRows) { row in
                         watchCityRow(row)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -43,6 +44,15 @@ struct WatchContentView: View {
                             }
                     }
                     .onDelete(perform: deleteCities)
+                    .onMove(perform: moveCities)
+
+                    Button {
+                        showPicker = true
+                    } label: {
+                        Label("Add City", systemImage: "plus")
+                    }
+                } header: {
+                    Text("Cities")
                 }
 
                 if model.showBestTimes, !model.bestHours.isEmpty {
@@ -56,8 +66,23 @@ struct WatchContentView: View {
                     .animation(.snappy, value: model.showBestTimes)
                 }
             }
-            .navigationTitle("Time Tetris")
+            // Intentionally no .navigationTitle — more room for dial + cities.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(editMode.isEditing ? "Done" : "Edit") {
+                        withAnimation {
+                            editMode = editMode.isEditing ? .inactive : .active
+                        }
+                    }
+                }
+            }
+            .environment(\.editMode, $editMode)
             .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
+            .sheet(isPresented: $showPicker) {
+                CityPickerView(existing: Set(cities.map(\.timeZoneIdentifier))) { city in
+                    add(city)
+                }
+            }
             .onAppear {
                 seedDefaultsIfNeeded()
                 model.refreshAll(cities: cities)
@@ -75,7 +100,6 @@ struct WatchContentView: View {
         }
     }
 
-
     @ViewBuilder
     private func watchCityRow(_ row: CityLocalTime) -> some View {
         let formatted = TimeTextFormatting.clockTime(
@@ -84,6 +108,7 @@ struct WatchContentView: View {
             style: model.hourStyle
         )
         HStack {
+            // FaceView: plain system Text emoji — no drawingGroup / tint / glass on glyph.
             FaceView(face: row.face, size: 22)
             VStack(alignment: .leading) {
                 Text(row.city.cityName)
@@ -117,6 +142,12 @@ struct WatchContentView: View {
         return time + offset
     }
 
+    private func add(_ city: CityTimeZone) {
+        let item = SavedCity(city: city, sortIndex: saved.count)
+        modelContext.insert(item)
+        try? modelContext.save()
+    }
+
     private func remove(_ id: String) {
         for item in saved where item.timeZoneIdentifier == id {
             modelContext.delete(item)
@@ -128,6 +159,13 @@ struct WatchContentView: View {
     private func deleteCities(at offsets: IndexSet) {
         let ids = offsets.map { saved[$0].timeZoneIdentifier }
         for id in ids { remove(id) }
+    }
+
+    private func moveCities(from source: IndexSet, to destination: Int) {
+        var ordered = Array(saved)
+        ordered.move(fromOffsets: source, toOffset: destination)
+        reindex(ordered)
+        try? modelContext.save()
     }
 
     private func reindex(_ ordered: [SavedCity]) {

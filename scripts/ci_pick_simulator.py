@@ -4,6 +4,7 @@
 Usage:
   ci_pick_simulator.py iphone
   ci_pick_simulator.py ipad
+  ci_pick_simulator.py watch
 """
 from __future__ import annotations
 
@@ -12,6 +13,19 @@ import subprocess
 import sys
 
 PREFERRED = {
+    "watch": [
+        "Apple Watch Series 11 (46mm)",
+        "Apple Watch Series 11 (42mm)",
+        "Apple Watch Ultra 2 (49mm)",
+        "Apple Watch Series 10 (46mm)",
+        "Apple Watch Series 10 (42mm)",
+        "Apple Watch Ultra 2",
+        "Apple Watch Series 9 (45mm)",
+        "Apple Watch Series 9 (41mm)",
+        "Apple Watch Series 8 (45mm)",
+        "Apple Watch SE (40mm) (2nd generation)",
+        "Apple Watch SE",
+    ],
     "iphone": [
         "iPhone 17 Pro",
         "iPhone 17",
@@ -41,13 +55,14 @@ PREFERRED = {
 SUBSTRING = {
     "iphone": "iPhone",
     "ipad": "iPad",
+    "watch": "Apple Watch",
 }
 
 
 def main() -> int:
     kind = (sys.argv[1] if len(sys.argv) > 1 else "iphone").lower()
     if kind not in PREFERRED:
-        print(f"Unknown kind {kind!r}; use iphone|ipad", file=sys.stderr)
+        print(f"Unknown kind {kind!r}; use iphone|ipad|watch", file=sys.stderr)
         return 2
 
     raw = subprocess.check_output(

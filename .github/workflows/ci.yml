@@ -146,6 +146,34 @@ jobs:
             -scheme TimeTetrisWatch \
             -destination 'generic/platform=watchOS Simulator' \
             -configuration Debug \
+            -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
             build
+      - name: Launch watch simulator and capture screenshot
+        run: |
+          set -euo pipefail
+          APP=$(find DerivedData/Build/Products -name 'TimeTetrisWatch.app' -path '*/Debug-watchsimulator/*' -type d | head -1)
+          echo "APP=$APP"
+          test -n "$APP"
+          test -d "$APP"
+
+          DEVICE_ID=$(python3 scripts/ci_pick_simulator.py watch)
+          echo "WATCH_DEVICE_ID=$DEVICE_ID"
+          test -n "$DEVICE_ID"
+
+          xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          xcrun simctl install "$DEVICE_ID" "$APP"
+          xcrun simctl spawn "$DEVICE_ID" defaults write com.sighmon.timetetris.watchkitapp timetetris.uses24HourClock -bool false
+          xcrun simctl launch "$DEVICE_ID" com.sighmon.timetetris.watchkitapp
+          sleep 8
+          xcrun simctl io "$DEVICE_ID" screenshot time-tetris-watch-screenshot.png
+          sips -g all time-tetris-watch-screenshot.png 2>/dev/null | head -20 || true
+          ls -la time-tetris-watch-screenshot.png
+      - name: Upload watch screenshot artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: time-tetris-watch-screenshot
+          path: time-tetris-watch-screenshot.png
+          if-no-files-found: error

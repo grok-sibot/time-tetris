@@ -170,17 +170,31 @@ struct TimeDialView: View {
 }
 
 #if os(watchOS)
+/// Meeting-time label for Apple Watch: tap to arm Digital Crown scrubbing.
+///
+/// While armed, a `#ff1a1a` outline/glow marks focus and the crown steps the
+/// meeting instant by `stepMinutes` with haptic detents. Tap again (or move
+/// focus elsewhere) to disarm. Binding updates go through the caller so the
+/// ViewModel can stagger city-row publishes the same way as iPhone.
 struct CrownTimeDial: View {
     @Binding var anchor: Date
     var selectedDate: Date
     var stepMinutes: Int
     var hourStyle: TimeHourStyle = .systemDefault()
     var onStep: () -> Void
+
+    @FocusState private var isFocused: Bool
     @State private var crownValue: Double = 0
+
+    private let focusRed = Color(red: 1.0, green: 26.0 / 255.0, blue: 26.0 / 255.0)
 
     private var minutesFromStart: Int {
         let start = Calendar.current.startOfDay(for: selectedDate)
         return max(0, Int(anchor.timeIntervalSince(start) / 60))
+    }
+
+    private var maxStepIndex: Double {
+        Double(max(0, (24 * 60 / max(stepMinutes, 1)) - 1))
     }
 
     private var formatted: FormattedClockTime {
@@ -201,40 +215,68 @@ struct CrownTimeDial: View {
             periodWeight: .semibold
         )
         .foregroundStyle(.primary)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(isFocused ? focusRed.opacity(0.14) : Color.clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(isFocused ? focusRed : Color.clear, lineWidth: 2)
+        )
+        .shadow(color: isFocused ? focusRed.opacity(0.55) : .clear, radius: isFocused ? 8 : 0)
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .focusable(true)
+        .focused($isFocused)
         .digitalCrownRotation(
             $crownValue,
             from: 0,
-            through: Double(24 * 60 / stepMinutes - 1),
+            through: maxStepIndex,
             by: 1,
             sensitivity: .medium,
             isContinuous: false,
             isHapticFeedbackEnabled: true
         )
+        .onTapGesture {
+            isFocused.toggle()
+        }
         .onChange(of: crownValue) { _, newValue in
-            let minutes = Int(newValue) * stepMinutes
-            let start = Calendar.current.startOfDay(for: selectedDate)
-            if let date = Calendar.current.date(byAdding: .minute, value: minutes, to: start),
-               date != anchor {
-                anchor = date
-                onStep()
-            }
+            guard isFocused else { return }
+            applyCrown(newValue)
         }
-        .onAppear {
-            syncCrown()
+        .onAppear { syncCrown() }
+        .onChange(of: anchor) { _, _ in syncCrown() }
+        .onChange(of: selectedDate) { _, _ in syncCrown() }
+        .accessibilityLabel("Meeting time \(formatted.display)")
+        .accessibilityHint(isFocused
+            ? "Digital Crown adjusts the time. Double tap to finish."
+            : "Double tap to adjust with the Digital Crown.")
+        .accessibilityAddTraits(isFocused ? [.isSelected] : [])
+        .accessibilityAction(named: Text(isFocused ? "Done adjusting" : "Adjust with Digital Crown")) {
+            isFocused.toggle()
         }
-        .onChange(of: anchor) { _, _ in
-            syncCrown()
-        }
-        .onChange(of: selectedDate) { _, _ in
-            syncCrown()
+    }
+
+    private func applyCrown(_ newValue: Double) {
+        let steps = Int(newValue.rounded())
+        let minutes = max(0, min(Int(maxStepIndex), steps)) * stepMinutes
+        let start = Calendar.current.startOfDay(for: selectedDate)
+        guard let date = Calendar.current.date(byAdding: .minute, value: minutes, to: start) else { return }
+        if date != anchor {
+            anchor = date
+            onStep()
         }
     }
 
     private func syncCrown() {
         let start = Calendar.current.startOfDay(for: selectedDate)
         let mins = max(0, Int(anchor.timeIntervalSince(start) / 60))
-        crownValue = Double(mins / max(stepMinutes, 1))
+        let stepped = Double(mins / max(stepMinutes, 1))
+        if abs(crownValue - stepped) > 0.01 {
+            crownValue = min(maxStepIndex, max(0, stepped))
+        }
     }
 }
 #endif
