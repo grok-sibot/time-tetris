@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 7)
+
+- watchOS: crown dial arming uses explicit `@State isArmed` (default off) for the `#ff1a1a` highlight and crown gating — `.focusable(isArmed)` so watchOS cannot auto-focus at launch or re-select after tap-to-deselect; crown changes ignored while disarmed; `crownValue` resynced on re-arm; disarms on `scenePhase` inactive
+- Build number (`CURRENT_PROJECT_VERSION`) bumped to **7** (marketing version remains 1.0)
+
 ### Changed (build 6)
+
 
 - watchOS: tap the meeting time to arm Digital Crown scrubbing — `#ff1a1a` outline/glow while focused; tap again or move focus elsewhere to exit; 15-minute crown detents with haptics; rows still stagger like iPhone
 - watchOS: **Add City** button opens the shared `CityPickerView` search sheet; new cities persist via SwiftData `SavedCity` / `sortIndex`

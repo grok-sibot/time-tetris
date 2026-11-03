@@ -172,10 +172,12 @@ struct TimeDialView: View {
 #if os(watchOS)
 /// Meeting-time label for Apple Watch: tap to arm Digital Crown scrubbing.
 ///
-/// While armed, a `#ff1a1a` outline/glow marks focus and the crown steps the
-/// meeting instant by `stepMinutes` with haptic detents. Tap again (or move
-/// focus elsewhere) to disarm. Binding updates go through the caller so the
-/// ViewModel can stagger city-row publishes the same way as iPhone.
+/// Highlight / crown input are driven by explicit `isArmed` (default off), not
+/// by FocusState alone — watchOS auto-focuses the sole `.focusable` control and
+/// would otherwise re-arm after a tap-to-deselect. While armed we become
+/// focusable and bind the crown; while disarmed we drop focusability so the
+/// system cannot keep us selected. Binding updates go through the caller so
+/// the ViewModel can stagger city-row publishes the same way as iPhone.
 struct CrownTimeDial: View {
     @Binding var anchor: Date
     var selectedDate: Date
@@ -183,8 +185,11 @@ struct CrownTimeDial: View {
     var hourStyle: TimeHourStyle = .systemDefault()
     var onStep: () -> Void
 
+    /// Explicit arming — drives glow, a11y, and whether crown input applies.
+    @State private var isArmed = false
     @FocusState private var isFocused: Bool
     @State private var crownValue: Double = 0
+    @Environment(\.scenePhase) private var scenePhase
 
     private let focusRed = Color(red: 1.0, green: 26.0 / 255.0, blue: 26.0 / 255.0)
 
@@ -220,15 +225,17 @@ struct CrownTimeDial: View {
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isFocused ? focusRed.opacity(0.14) : Color.clear)
+                .fill(isArmed ? focusRed.opacity(0.14) : Color.clear)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(isFocused ? focusRed : Color.clear, lineWidth: 2)
+                .strokeBorder(isArmed ? focusRed : Color.clear, lineWidth: 2)
         )
-        .shadow(color: isFocused ? focusRed.opacity(0.55) : .clear, radius: isFocused ? 8 : 0)
+        .shadow(color: isArmed ? focusRed.opacity(0.55) : .clear, radius: isArmed ? 8 : 0)
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .focusable(true)
+        // Only focusable while armed so watchOS cannot auto-select at launch
+        // or re-grant focus after a disarm tap.
+        .focusable(isArmed)
         .focused($isFocused)
         .digitalCrownRotation(
             $crownValue,
@@ -239,24 +246,51 @@ struct CrownTimeDial: View {
             isContinuous: false,
             isHapticFeedbackEnabled: true
         )
-        .onTapGesture {
-            isFocused.toggle()
+        .onTapGesture { toggleArmed() }
+        .onChange(of: isArmed) { _, armed in
+            isFocused = armed
+            if armed {
+                syncCrown()
+            }
         }
         .onChange(of: crownValue) { _, newValue in
-            guard isFocused else { return }
+            guard isArmed else { return }
             applyCrown(newValue)
         }
-        .onAppear { syncCrown() }
+        .onAppear {
+            isArmed = false
+            isFocused = false
+            syncCrown()
+        }
         .onChange(of: anchor) { _, _ in syncCrown() }
         .onChange(of: selectedDate) { _, _ in syncCrown() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                disarm()
+            }
+        }
         .accessibilityLabel("Meeting time \(formatted.display)")
-        .accessibilityHint(isFocused
+        .accessibilityHint(isArmed
             ? "Digital Crown adjusts the time. Double tap to finish."
             : "Double tap to adjust with the Digital Crown.")
-        .accessibilityAddTraits(isFocused ? [.isSelected] : [])
-        .accessibilityAction(named: Text(isFocused ? "Done adjusting" : "Adjust with Digital Crown")) {
-            isFocused.toggle()
+        .accessibilityAddTraits(isArmed ? [.isSelected] : [])
+        .accessibilityAction(named: Text(isArmed ? "Done adjusting" : "Adjust with Digital Crown")) {
+            toggleArmed()
         }
+    }
+
+    private func toggleArmed() {
+        if isArmed {
+            disarm()
+        } else {
+            isArmed = true
+        }
+    }
+
+    private func disarm() {
+        isArmed = false
+        isFocused = false
+        syncCrown()
     }
 
     private func applyCrown(_ newValue: Double) {
