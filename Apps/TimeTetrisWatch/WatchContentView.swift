@@ -74,9 +74,7 @@ struct WatchContentView: View {
                 seedDefaultsIfNeeded()
                 model.refreshAll(cities: cities)
             }
-            .onChange(of: model.anchor) { _, _ in
-                model.refreshLiveRows(cities: cities)
-            }
+            // Dial updates anchor in real time; ViewModel staggers liveRows.
             .onChange(of: model.selectedDate) { _, _ in
                 model.refreshAll(cities: cities)
             }

@@ -12,6 +12,9 @@ struct ContentView: View {
     @State private var editMode: EditMode = .inactive
     #endif
 
+    /// Shared horizontal inset so dial, best times, city rows and Add match.
+    private let cardInsets = EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20)
+
     private var cities: [CityTimeZone] { saved.map(\.asCity) }
 
     /// Stable signature so we refresh caches when order or membership changes.
@@ -21,134 +24,152 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    dateChooser
-                        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                }
-
-                Section {
-                    dial
-                        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                }
-
-                if model.showBestTimes {
-                    Section {
-                        BestTimesView(hours: model.bestHours) { hour in
-                            model.applyHour(hour)
-                        }
-                        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+            listBody
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .animation(.snappy, value: model.showBestTimes)
+                #if os(iOS)
+                // Must wrap the List that owns ForEach.onMove so Edit/Done and
+                // the system reorder handles share the same editMode binding.
+                .environment(\.editMode, $editMode)
+                #endif
+                .navigationTitle("Time Tetris")
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+                .toolbar { toolbarContent }
+                .sheet(isPresented: $showPicker) {
+                    CityPickerView(existing: Set(cities.map(\.timeZoneIdentifier))) { city in
+                        add(city)
                     }
                 }
+                .sheet(isPresented: $showSettings) {
+                    SettingsView(model: model)
+                }
+                .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
+                .onAppear {
+                    TimeTetrisFeedback.prepareClickSound()
+                    seedDefaultsIfNeeded()
+                    syncAnchorDay()
+                    model.refreshAll(cities: cities)
+                }
+                .onChange(of: model.selectedDate) { _, _ in
+                    syncAnchorDay()
+                    model.refreshBestHours(cities: cities)
+                    model.refreshLiveRows(cities: cities)
+                }
+                // Intentionally no onChange(of: model.anchor): dial updates
+                // anchor in real time; ViewModel staggers liveRows afterward.
+                .onChange(of: model.thresholds) { _, _ in
+                    model.refreshAll(cities: cities)
+                }
+                .onChange(of: citySignature) { _, _ in
+                    model.refreshAll(cities: cities)
+                }
+        }
+    }
 
+    private var listBody: some View {
+        List {
+            Section {
+                dateChooser
+                    .listRowInsets(cardInsets)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
+
+            Section {
+                // Isolated dial card: only the anchor binding crosses this boundary
+                // so city-row publishes don’t rebuild the scrubber subtree.
+                DialCard(
+                    anchor: Binding(
+                        get: { model.anchor },
+                        set: { model.setAnchorStepped(from: $0) }
+                    ),
+                    selectedDate: model.selectedDate,
+                    stepMinutes: model.stepMinutes
+                )
+                .listRowInsets(cardInsets)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+
+            if model.showBestTimes {
                 Section {
-                    ForEach(model.liveRows) { row in
-                        cityRow(row)
+                    BestTimesView(hours: model.bestHours) { hour in
+                        model.applyHour(hour)
                     }
-                    .onMove(perform: moveCities)
-                    .onDelete(perform: deleteCities)
-
-                    Button {
-                        showPicker = true
-                    } label: {
-                        Label("Add city", systemImage: "plus")
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                    }
-                    .timeTetrisGlassButton()
-                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                    .listRowInsets(cardInsets)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .animation(.snappy, value: model.showBestTimes)
-            #if os(iOS)
-            .environment(\.editMode, $editMode)
-            #endif
-            // Keep the title for accessibility / macOS window chrome; hide the
-            // large nav title and show the app mark centred in the toolbar instead.
-            .navigationTitle("Time Tetris")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                #if os(iOS)
-                ToolbarItem(placement: .topBarLeading) {
-                    EditButton()
+
+            Section {
+                ForEach(model.liveRows) { row in
+                    cityRow(row)
                 }
-                #endif
-                ToolbarItem(placement: .principal) {
-                    Image("AppIconMark")
-                        .resizable()
-                        .interpolation(.high)
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 30, height: 30)
-                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                        .accessibilityLabel("Time Tetris")
+                .onMove(perform: moveCities)
+                .onDelete(perform: deleteCities)
+
+                Button {
+                    showPicker = true
+                } label: {
+                    Label("Add city", systemImage: "plus")
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: model.shareText(cities: cities)) {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .disabled(cities.isEmpty)
-                    .accessibilityLabel("Share meeting time")
-                }
-                ToolbarItem(placement: .automatic) {
-                    Button {
-                        showSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                    .accessibilityLabel("Settings")
+                .timeTetrisGlassButton()
+                .listRowInsets(cardInsets)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        #if os(iOS)
+        ToolbarItem(placement: .topBarLeading) {
+            // Explicit toggle of the same $editMode the List receives — more
+            // reliable than EditButton when toolbar/environment hierarchies differ.
+            Button(editMode.isEditing ? "Done" : "Edit") {
+                withAnimation {
+                    editMode = editMode.isEditing ? .inactive : .active
                 }
             }
-            .sheet(isPresented: $showPicker) {
-                CityPickerView(existing: Set(cities.map(\.timeZoneIdentifier))) { city in
-                    add(city)
-                }
+        }
+        #endif
+        ToolbarItem(placement: .principal) {
+            Image("AppIconMark")
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 30, height: 30)
+                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .accessibilityLabel("Time Tetris")
+        }
+        ToolbarItem(placement: .primaryAction) {
+            ShareLink(item: model.shareText(cities: cities)) {
+                Image(systemName: "square.and.arrow.up")
             }
-            .sheet(isPresented: $showSettings) {
-                SettingsView(model: model)
+            .disabled(cities.isEmpty)
+            .accessibilityLabel("Share meeting time")
+        }
+        ToolbarItem(placement: .automatic) {
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
             }
-            .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
-            .onAppear {
-                TimeTetrisFeedback.prepareClickSound()
-                seedDefaultsIfNeeded()
-                syncAnchorDay()
-                model.refreshAll(cities: cities)
-            }
-            .onChange(of: model.selectedDate) { _, _ in
-                syncAnchorDay()
-                model.refreshBestHours(cities: cities)
-                model.refreshLiveRows(cities: cities)
-            }
-            .onChange(of: model.anchor) { _, _ in
-                // Dial ticks only refresh live rows — not best hours.
-                model.refreshLiveRows(cities: cities)
-            }
-            .onChange(of: model.thresholds) { _, _ in
-                model.refreshAll(cities: cities)
-            }
-            .onChange(of: citySignature) { _, _ in
-                model.refreshAll(cities: cities)
-            }
+            .accessibilityLabel("Settings")
         }
     }
 
     @ViewBuilder
     private func cityRow(_ row: CityLocalTime) -> some View {
-        // Glass is on the row content only; clear list chrome leaves room for the
-        // system Edit-mode delete control and reorder drag handle.
         CityRowView(row: row)
-            .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 8))
+            .listRowInsets(cardInsets)
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -176,24 +197,6 @@ struct ContentView: View {
         .datePickerStyle(.compact)
         .padding(14)
         .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    private var dial: some View {
-        // Do NOT wrap in GlassEffectContainer: that container expands glass
-        // sampling over the subtree and frosts the dial labels/thumb illegibly.
-        // Background-only `.timeTetrisGlass` (same as city rows) keeps Liquid Glass
-        // while leaving the time + ticks crisp.
-        TimeDialView(
-            anchor: Binding(
-                get: { model.anchor },
-                set: { model.setAnchorStepped(from: $0) }
-            ),
-            selectedDate: model.selectedDate,
-            stepMinutes: model.stepMinutes,
-            onStep: { }
-        )
-        .padding(16)
-        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func add(_ city: CityTimeZone) {
@@ -256,7 +259,26 @@ struct ContentView: View {
         parts.second = 0
         if let merged = cal.date(from: parts) {
             model.anchor = model.engine.snap(merged)
+            model.refreshLiveRows(cities: cities)
         }
+    }
+}
+
+/// Dial chrome in its own view so scrubbing the binding doesn’t rebuild city rows.
+private struct DialCard: View {
+    @Binding var anchor: Date
+    var selectedDate: Date
+    var stepMinutes: Int
+
+    var body: some View {
+        TimeDialView(
+            anchor: $anchor,
+            selectedDate: selectedDate,
+            stepMinutes: stepMinutes,
+            onStep: { }
+        )
+        .padding(16)
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 4)
+
+- City rows use the same horizontal `listRowInsets` (20pt) as the dial, Best times card, and Add button so margins match
+- Edit mode shows native reorder drag handles: explicit Edit/Done toggles the same `$editMode` bound onto the `List` that owns `ForEach.onMove` (swipe-to-delete kept)
+- Share text leads with the user’s current time zone and its comfort face, labelled “(you)”, then the other cities
+- Smoother dial scrubbing: slider time label updates in real time; city rows catch up one-by-one (~40ms stagger, cancellable Task); best times never recompute during drag; dial lives in an isolated `DialCard`
+- Build number (`CURRENT_PROJECT_VERSION`) bumped to **4** (marketing version remains 1.0)
+
 ### Changed (build 3)
 
 - Best times card (and its empty-state copy) is centred horizontally and stretches to the same width as neighbouring rows on iPhone, iPad, and Mac
@@ -16,7 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Build number (`CURRENT_PROJECT_VERSION`) bumped to **3** (marketing version remains 1.0)
 
 ### Changed (build 2)
-
 
 - Dial tick marks sit behind the slider track/thumb (ZStack), centred on the track and lengthened so they peek above and below; hourly ticks stay longer/bolder, all secondary-coloured
 - Removed the large “Time Tetris” navigation title on iOS / iPad / macOS; centred `AppIconMark` (combined Design/AppIcon layers on #0a0a0a) in the toolbar via `.principal`, ~30pt with continuous rounded-rectangle mask; window/scene title and accessibility label retained
@@ -31,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Weekday labels use the full localized name (`EEEE`), e.g. Monday instead of Mon
-- Marketing version set to **1.0**; `CURRENT_PROJECT_VERSION` (build number) starts at 1 and is bumped on every update (now **3**)
+- Marketing version set to **1.0**; `CURRENT_PROJECT_VERSION` (build number) starts at 1 and is bumped on every update (now **4**)
 - Dial scrubbing stays smoother: cached `DateFormatter`s, live city rows refresh on detent without recomputing best-times, haptic/sound stay on 15-minute steps only
 
 ### Performance

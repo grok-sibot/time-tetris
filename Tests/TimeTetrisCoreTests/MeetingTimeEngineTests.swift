@@ -87,10 +87,12 @@ struct MeetingTimeEngineTests {
         let text = engine.shareText(
             cities: [london],
             anchor: anchor,
-            referenceTimeZone: TimeZone(secondsFromGMT: 0)!
+            referenceTimeZone: TimeZone(identifier: "Australia/Sydney")!
         )
-        #expect(text.contains("London"))
         #expect(text.contains("Time Tetris meeting time"))
+        #expect(text.contains("(you)"))
+        #expect(text.contains("Sydney"))
+        #expect(text.contains("London"))
     }
 
     @Test("Day offset across date line")

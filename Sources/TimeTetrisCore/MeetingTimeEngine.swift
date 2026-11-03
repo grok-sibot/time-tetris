@@ -141,14 +141,21 @@ public struct MeetingTimeEngine: Sendable {
     }
 
     /// Format a shareable plain-text summary.
+    ///
+    /// Always leads with the user’s current (reference) time zone and its
+    /// comfort face, then the other selected cities (skipping a duplicate of
+    /// the reference zone if it was also added to the list).
     public func shareText(
         cities: [CityTimeZone],
         anchor: Date,
         referenceTimeZone: TimeZone = .current,
         calendar: Calendar = .current
     ) -> String {
+        let here = CityTimeZone(timeZoneIdentifier: referenceTimeZone.identifier)
+        let others = cities.filter { $0.timeZoneIdentifier != here.timeZoneIdentifier }
+        let ordered = [here] + others
         let liveRows = rows(
-            cities: cities,
+            cities: ordered,
             anchor: anchor,
             referenceTimeZone: referenceTimeZone,
             calendar: calendar
@@ -158,11 +165,12 @@ public struct MeetingTimeEngine: Sendable {
         formatter.timeStyle = .short
 
         var lines: [String] = ["Time Tetris meeting time"]
-        for row in liveRows {
+        for (index, row) in liveRows.enumerated() {
             formatter.timeZone = row.city.timeZone
             let face = row.face.emoji
             let offset = row.dayOffsetLabel.isEmpty ? "" : " (\(row.dayOffsetLabel))"
-            lines.append("\(face) \(row.city.cityName): \(formatter.string(from: row.localDate))\(offset)")
+            let label = index == 0 ? "\(row.city.cityName) (you)" : row.city.cityName
+            lines.append("\(face) \(label): \(formatter.string(from: row.localDate))\(offset)")
         }
         return lines.joined(separator: "\n")
     }

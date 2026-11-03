@@ -29,6 +29,7 @@ final class SavedCity {
 @MainActor
 final class TimeTetrisViewModel: ObservableObject {
     @Published var selectedDate: Date
+    /// Meeting instant — dial updates this in real time while scrubbing.
     @Published var anchor: Date
     @Published var thresholds: ComfortThresholds {
         didSet { persistThresholds() }
@@ -43,11 +44,16 @@ final class TimeTetrisViewModel: ObservableObject {
     @Published var stepMinutes: Int = 15
     @Published var detentTick: Int = 0
 
-    /// Live city rows for the current anchor — refreshed explicitly so dial
-    /// scrubbing does not recompute best-times or rebuild formatters.
+    /// City rows shown in the list. Updated on a staggered schedule while the
+    /// dial scrubs so the slider label stays buttery and rows catch up one-by-one.
     @Published private(set) var liveRows: [CityLocalTime] = []
     /// Best-hour suggestions; only depends on cities / day / thresholds.
     @Published private(set) var bestHours: [Int] = []
+
+    private var cachedCities: [CityTimeZone] = []
+    private var rowUpdateTask: Task<Void, Never>?
+    /// Delay between successive row commits while scrubbing (~40ms).
+    private let rowStaggerNanoseconds: UInt64 = 40_000_000
 
     private enum Keys {
         static let thresholds = "timetetris.thresholds"
@@ -81,22 +87,27 @@ final class TimeTetrisViewModel: ObservableObject {
         }
     }
 
+    /// Dial detent: update `anchor` immediately; city rows catch up staggered.
     func setAnchorStepped(from date: Date) {
         let snapped = engine.snap(date)
         if snapped != anchor {
             anchor = snapped
             detentTick &+= 1
+            scheduleStaggeredRowRefresh()
         }
     }
 
-    /// Cheap update for dial ticks — only recompute per-city local rows.
+    /// Immediate row refresh (city list / day / thresholds changes — not dial scrubbing).
     func refreshLiveRows(cities: [CityTimeZone]) {
+        rowUpdateTask?.cancel()
+        cachedCities = cities
         liveRows = engine.rows(cities: cities, anchor: anchor)
     }
 
     /// Best hours do not depend on the dial position; call when cities, day,
     /// or thresholds change — never on every slider detent.
     func refreshBestHours(cities: [CityTimeZone]) {
+        cachedCities = cities
         bestHours = engine.bestHours(cities: cities, on: selectedDate)
     }
 
@@ -113,7 +124,42 @@ final class TimeTetrisViewModel: ObservableObject {
         var cal = Calendar.current
         let start = cal.startOfDay(for: selectedDate)
         if let date = cal.date(byAdding: .hour, value: hour, to: start) {
-            setAnchorStepped(from: date)
+            let snapped = engine.snap(date)
+            if snapped != anchor {
+                anchor = snapped
+                detentTick &+= 1
+            }
+            // Snap from a chip — apply rows immediately (no scrub in progress).
+            refreshLiveRows(cities: cachedCities)
+        }
+    }
+
+    /// After dial moves: compute all rows, then publish them one at a time so
+    /// the main slider label isn’t blocked by a full list redraw.
+    private func scheduleStaggeredRowRefresh() {
+        rowUpdateTask?.cancel()
+        let cities = cachedCities
+        let target = anchor
+        let engine = self.engine
+        let delay = rowStaggerNanoseconds
+        rowUpdateTask = Task { @MainActor in
+            let computed = engine.rows(cities: cities, anchor: target)
+            let sameStructure = liveRows.map(\.id) == computed.map(\.id)
+            if !sameStructure {
+                guard !Task.isCancelled else { return }
+                liveRows = computed
+                return
+            }
+            for (index, row) in computed.enumerated() {
+                try? await Task.sleep(nanoseconds: delay)
+                guard !Task.isCancelled else { return }
+                guard index < liveRows.count else { return }
+                // Publish a single-row change so numericText can animate without
+                // rebuilding the whole dial subtree from a bulk assignment.
+                var next = liveRows
+                next[index] = row
+                liveRows = next
+            }
         }
     }
 }
