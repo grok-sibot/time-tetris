@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 9)
+- City time editor is now time-only (`DatePicker` `.hourAndMinute`): wheel style in a compact 300 pt sheet on iOS/iPadOS, stepper field popover on macOS, default watch picker on watchOS.
+- The meeting stays on the current day in the edited city; only hour/minute change. If the result crosses midnight in the local zone, the selected day still updates. Time zone and 12/24-hour behaviour unchanged.
+
 ### Changed (build 8)
 - Tap any city's time (or the main local time) to open a native date + time editor in that city's time zone — e.g. set 8:00 pm London and the dial, selected day and every other city follow.
 - iOS/iPadOS: sheet with a graphical `DatePicker` (date + hour/minute), Done/Cancel, medium/large detents. macOS: popover. watchOS: tapping a city row opens a watch `DatePicker` sheet; the crown dial's arm tap is unaffected.

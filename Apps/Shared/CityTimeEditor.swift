@@ -37,6 +37,7 @@ struct CityTimeEditor: View {
     let hourStyle: TimeHourStyle
     let onSet: (Date) -> Void
 
+    private let initial: Date
     @State private var draft: Date
     @Environment(\.dismiss) private var dismiss
 
@@ -44,6 +45,7 @@ struct CityTimeEditor: View {
         self.target = target
         self.hourStyle = hourStyle
         self.onSet = onSet
+        self.initial = initial
         _draft = State(initialValue: initial)
     }
 
@@ -51,7 +53,7 @@ struct CityTimeEditor: View {
         DatePicker(
             "Time in \(target.title)",
             selection: $draft,
-            displayedComponents: [.date, .hourAndMinute]
+            displayedComponents: [.hourAndMinute]
         )
         .environment(\.timeZone, target.timeZone)
         .environment(\.locale, .timeTetris(hourStyle: hourStyle))
@@ -62,7 +64,7 @@ struct CityTimeEditor: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(target.title).font(.headline)
             picker
-                .datePickerStyle(.graphical)
+                .datePickerStyle(.stepperField)
                 .labelsHidden()
             HStack {
                 Button("Cancel", role: .cancel) { dismiss() }
@@ -81,7 +83,7 @@ struct CityTimeEditor: View {
                 ScrollView { picker.labelsHidden() }
                 #else
                 picker
-                    .datePickerStyle(.graphical)
+                    .datePickerStyle(.wheel)
                     .labelsHidden()
                     .padding(.horizontal)
                 #endif
@@ -100,13 +102,22 @@ struct CityTimeEditor: View {
             }
         }
         #if os(iOS)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(300)])
         #endif
         #endif
     }
 
     private func commit() {
-        onSet(draft)
+        // Time only: keep the day the meeting is currently on in this city,
+        // take the picked hour/minute, and convert back to an instant.
+        let tz = target.timeZone
+        let day = MeetingTimeConversion.wallClock(of: initial, in: tz)
+        let picked = MeetingTimeConversion.wallClock(of: draft, in: tz)
+        let wall = MeetingTimeConversion.WallClock(
+            year: day.year, month: day.month, day: day.day,
+            hour: picked.hour, minute: picked.minute
+        )
+        onSet(MeetingTimeConversion.instant(wall, in: tz) ?? draft)
         dismiss()
     }
 }
