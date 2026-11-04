@@ -8,6 +8,7 @@ struct ContentView: View {
     @StateObject private var model = TimeTetrisViewModel()
     @State private var showPicker = false
     @State private var showSettings = false
+    @State private var editTarget: CityTimeEditTarget?
     #if os(iOS)
     @State private var editMode: EditMode = .inactive
     #endif
@@ -48,12 +49,22 @@ struct ContentView: View {
                 .sheet(isPresented: $showSettings) {
                     SettingsView(model: model)
                 }
+                #if os(macOS)
+                .popover(item: $editTarget) { target in editor(for: target) }
+                #else
+                .sheet(item: $editTarget) { target in editor(for: target) }
+                #endif
                 .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
                 .onAppear {
                     TimeTetrisFeedback.prepareClickSound()
                     seedDefaultsIfNeeded()
                     syncAnchorDay()
                     model.refreshAll(cities: cities)
+                    // CI screenshot hook: open the editor on the first city.
+                    if ProcessInfo.processInfo.arguments.contains("-TTOpenEditor"),
+                       let first = cities.first {
+                        editTarget = CityTimeEditTarget(city: first)
+                    }
                 }
                 .onChange(of: model.selectedDate) { _, _ in
                     syncAnchorDay()
@@ -90,7 +101,8 @@ struct ContentView: View {
                     ),
                     selectedDate: model.selectedDate,
                     stepMinutes: model.stepMinutes,
-                    hourStyle: model.hourStyle
+                    hourStyle: model.hourStyle,
+                    onTapTime: { editTarget = .local() }
                 )
                 .listRowInsets(cardInsets)
                 .listRowBackground(Color.clear)
@@ -171,7 +183,9 @@ struct ContentView: View {
 
     @ViewBuilder
     private func cityRow(_ row: CityLocalTime) -> some View {
-        CityRowView(row: row, hourStyle: model.hourStyle)
+        CityRowView(row: row, hourStyle: model.hourStyle) {
+            editTarget = CityTimeEditTarget(city: row.city)
+        }
             .listRowInsets(cardInsets)
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
@@ -189,6 +203,12 @@ struct ContentView: View {
                     Label("Delete", systemImage: "trash")
                 }
             }
+    }
+
+    private func editor(for target: CityTimeEditTarget) -> some View {
+        CityTimeEditor(target: target, initial: model.anchor, hourStyle: model.hourStyle) { date in
+            model.setAnchorFromEditor(date)
+        }
     }
 
     private var dateChooser: some View {
@@ -273,6 +293,7 @@ private struct DialCard: View {
     var selectedDate: Date
     var stepMinutes: Int
     var hourStyle: TimeHourStyle
+    var onTapTime: () -> Void
 
     var body: some View {
         TimeDialView(
@@ -280,7 +301,8 @@ private struct DialCard: View {
             selectedDate: selectedDate,
             stepMinutes: stepMinutes,
             hourStyle: hourStyle,
-            onStep: { }
+            onStep: { },
+            onTapTime: onTapTime
         )
         .padding(16)
         .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))

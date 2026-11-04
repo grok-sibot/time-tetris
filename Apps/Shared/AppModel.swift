@@ -107,6 +107,20 @@ final class TimeTetrisViewModel: ObservableObject {
         }
     }
 
+    /// Set the meeting instant from the city time editor. Snaps to the dial step
+    /// (the dial and crown are step-indexed), moves selectedDate if the day in the
+    /// reference (device) zone changed, and fires the set haptic.
+    func setAnchorFromEditor(_ date: Date) {
+        let reference = TimeZone.current
+        let snapped = MeetingTimeConversion.snap(date, stepMinutes: stepMinutes, referenceTimeZone: reference)
+        anchor = snapped
+        detentTick &+= 1
+        refreshLiveRows(cities: cachedCities)
+        if MeetingTimeConversion.changesDay(selectedDay: selectedDate, instant: snapped, referenceTimeZone: reference) {
+            selectedDate = snapped
+        }
+    }
+
     /// Immediate row refresh (city list / day / thresholds changes — not dial scrubbing).
     func refreshLiveRows(cities: [CityTimeZone]) {
         rowUpdateTask?.cancel()

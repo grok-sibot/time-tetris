@@ -11,6 +11,7 @@ struct TimeDialView: View {
     var stepMinutes: Int
     var hourStyle: TimeHourStyle = .systemDefault()
     var onStep: () -> Void
+    var onTapTime: (() -> Void)? = nil
 
     @State private var dragStart: Date?
 
@@ -39,16 +40,21 @@ struct TimeDialView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            ClockTimeLabel(
-                formatted: formatted,
-                value: numericValue,
-                digitFont: .system(.largeTitle, design: .rounded),
-                digitWeight: .semibold,
-                periodFont: .title2,
-                periodWeight: .semibold
-            )
-            .foregroundStyle(.primary)
+            Button { onTapTime?() } label: {
+                ClockTimeLabel(
+                    formatted: formatted,
+                    value: numericValue,
+                    digitFont: .system(.largeTitle, design: .rounded),
+                    digitWeight: .semibold,
+                    periodFont: .title2,
+                    periodWeight: .semibold
+                )
+                .foregroundStyle(.primary)
+            }
+            .buttonStyle(.plain)
+            .disabled(onTapTime == nil)
             .accessibilityLabel("Meeting time \(formatted.display) local")
+            .accessibilityHint("Edit the meeting date and time")
 
             GeometryReader { geo in
                 let width = geo.size.width

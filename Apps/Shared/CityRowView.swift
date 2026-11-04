@@ -4,6 +4,7 @@ import TimeTetrisCore
 struct CityRowView: View {
     let row: CityLocalTime
     var hourStyle: TimeHourStyle = .systemDefault()
+    var onTapTime: (() -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -39,6 +40,19 @@ struct CityRowView: View {
 
             Spacer(minLength: 8)
 
+            Button { onTapTime?() } label: { timeColumn }
+                .buttonStyle(.plain)
+                .disabled(onTapTime == nil)
+                .accessibilityHint("Edit the meeting time in \(row.city.cityName)")
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 14)
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(row.city.cityName), \(formatted.display), \(weekdayText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
+    }
+
+    private var timeColumn: some View {
             VStack(alignment: .trailing, spacing: 2) {
                 ClockTimeLabel(
                     formatted: formatted,
@@ -61,12 +75,7 @@ struct CityRowView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 14)
-        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(row.city.cityName), \(formatted.display), \(weekdayText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
+            .contentShape(Rectangle())
     }
 }
 

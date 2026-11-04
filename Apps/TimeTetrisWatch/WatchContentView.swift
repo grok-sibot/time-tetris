@@ -7,6 +7,7 @@ struct WatchContentView: View {
     @Query(sort: \SavedCity.sortIndex) private var saved: [SavedCity]
     @StateObject private var model = TimeTetrisViewModel()
     @State private var showPicker = false
+    @State private var editTarget: CityTimeEditTarget?
 
     private var cities: [CityTimeZone] { saved.map(\.asCity) }
 
@@ -33,7 +34,11 @@ struct WatchContentView: View {
 
                 Section {
                     ForEach(model.liveRows) { row in
-                        watchCityRow(row)
+                        // Row tap opens the editor; the dial lives in its own
+                        // section so this never competes with the crown arm tap.
+                        Button { editTarget = CityTimeEditTarget(city: row.city) } label: {
+                            watchCityRow(row)
+                        }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {
                                     remove(row.city.timeZoneIdentifier)
@@ -70,6 +75,11 @@ struct WatchContentView: View {
             .sheet(isPresented: $showPicker) {
                 CityPickerView(existing: Set(cities.map(\.timeZoneIdentifier))) { city in
                     add(city)
+                }
+            }
+            .sheet(item: $editTarget) { target in
+                CityTimeEditor(target: target, initial: model.anchor, hourStyle: model.hourStyle) { date in
+                    model.setAnchorFromEditor(date)
                 }
             }
             .onAppear {

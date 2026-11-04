@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 8)
+- Tap any city's time (or the main local time) to open a native date + time editor in that city's time zone — e.g. set 8:00 pm London and the dial, selected day and every other city follow.
+- iOS/iPadOS: sheet with a graphical `DatePicker` (date + hour/minute), Done/Cancel, medium/large detents. macOS: popover. watchOS: tapping a city row opens a watch `DatePicker` sheet; the crown dial's arm tap is unaffected.
+- The editor respects the 12/24-hour setting by overriding the locale hour cycle.
+- Picked times snap to the dial's 15-minute step (dial and crown are step-indexed); if the day changes in the local zone, the selected day updates. Detent haptic fires on set.
+- New `MeetingTimeConversion` in TimeTetrisCore (wall-clock ↔ instant, cross-zone conversion, day-change check, step snap) with DST tests (20:00 London → Adelaide in Nov, Jul and late Mar).
+- CI: iPhone screenshot launches with `-TTOpenEditor` to show the editor.
+
 ### Changed (build 7)
 
 - watchOS: crown dial arming uses explicit `@State isArmed` (default off) for the `#ff1a1a` highlight and crown gating — `.focusable(isArmed)` so watchOS cannot auto-focus at launch or re-select after tap-to-deselect; crown changes ignored while disarmed; `crownValue` resynced on re-arm; disarms on `scenePhase` inactive
