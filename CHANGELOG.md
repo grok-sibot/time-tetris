@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 10)
+- Time editor is now a native popover anchored to the tapped time (city row time or dial time), shown as a real popover on iPhone via `presentationCompactAdaptation(.popover)`. iOS: compact wheel `DatePicker(.hourAndMinute)` only, no Cancel/Done. macOS: popover anchored to the tapped row.
+- Times apply live as the picker settles (keeps the current day in that city, snaps to 15 min, haptic, staggered row refresh). Snapped values flow back into the picker without re-committing (no feedback loop). Tapping outside dismisses and keeps the time.
+- watchOS: sheet kept, applies live; swipe/back dismisses and keeps the time (Cancel/Done removed).
+- Deployment targets lowered: iOS/iPadOS 17.0, macOS 15.0 (watchOS unchanged at 26.0). Liquid Glass stays behind `#available(iOS 26, macOS 26, *)` with `.ultraThinMaterial` / bordered-button fallbacks.
+
 ### Changed (build 9)
 - City time editor is now time-only (`DatePicker` `.hourAndMinute`): wheel style in a compact 300 pt sheet on iOS/iPadOS, stepper field popover on macOS, default watch picker on watchOS.
 - The meeting stays on the current day in the edited city; only hour/minute change. If the result crosses midnight in the local zone, the selected day still updates. Time zone and 12/24-hour behaviour unchanged.

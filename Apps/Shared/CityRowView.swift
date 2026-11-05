@@ -5,6 +5,8 @@ struct CityRowView: View {
     let row: CityLocalTime
     var hourStyle: TimeHourStyle = .systemDefault()
     var onTapTime: (() -> Void)? = nil
+    var isEditingTime: Binding<Bool> = .constant(false)
+    var editor: () -> AnyView = { AnyView(EmptyView()) }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -43,6 +45,7 @@ struct CityRowView: View {
             Button { onTapTime?() } label: { timeColumn }
                 .buttonStyle(.plain)
                 .disabled(onTapTime == nil)
+                .timeEditorPopover(isPresented: isEditingTime) { editor() }
                 .accessibilityHint("Edit the meeting time in \(row.city.cityName)")
         }
         .padding(.vertical, 10)

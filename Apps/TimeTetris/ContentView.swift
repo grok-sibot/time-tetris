@@ -49,11 +49,6 @@ struct ContentView: View {
                 .sheet(isPresented: $showSettings) {
                     SettingsView(model: model)
                 }
-                #if os(macOS)
-                .popover(item: $editTarget) { target in editor(for: target) }
-                #else
-                .sheet(item: $editTarget) { target in editor(for: target) }
-                #endif
                 .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
                 .onAppear {
                     TimeTetrisFeedback.prepareClickSound()
@@ -102,7 +97,9 @@ struct ContentView: View {
                     selectedDate: model.selectedDate,
                     stepMinutes: model.stepMinutes,
                     hourStyle: model.hourStyle,
-                    onTapTime: { editTarget = .local() }
+                    onTapTime: { editTarget = .local() },
+                    isEditingTime: editingBinding(CityTimeEditTarget.localID),
+                    editor: { AnyView(editor(for: .local())) }
                 )
                 .listRowInsets(cardInsets)
                 .listRowBackground(Color.clear)
@@ -183,9 +180,13 @@ struct ContentView: View {
 
     @ViewBuilder
     private func cityRow(_ row: CityLocalTime) -> some View {
-        CityRowView(row: row, hourStyle: model.hourStyle) {
-            editTarget = CityTimeEditTarget(city: row.city)
-        }
+        CityRowView(
+            row: row,
+            hourStyle: model.hourStyle,
+            onTapTime: { editTarget = CityTimeEditTarget(city: row.city) },
+            isEditingTime: editingBinding(row.city.timeZoneIdentifier),
+            editor: { AnyView(editor(for: CityTimeEditTarget(city: row.city))) }
+        )
             .listRowInsets(cardInsets)
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
@@ -206,9 +207,17 @@ struct ContentView: View {
     }
 
     private func editor(for target: CityTimeEditTarget) -> some View {
-        CityTimeEditor(target: target, initial: model.anchor, hourStyle: model.hourStyle) { date in
+        CityTimeEditor(target: target, anchor: model.anchor, hourStyle: model.hourStyle) { date in
             model.setAnchorFromEditor(date)
         }
+    }
+
+    /// Popover presentation for one tapped time; dismissing just clears the target.
+    private func editingBinding(_ id: String) -> Binding<Bool> {
+        Binding(
+            get: { editTarget?.id == id },
+            set: { if !$0, editTarget?.id == id { editTarget = nil } }
+        )
     }
 
     private var dateChooser: some View {
@@ -294,6 +303,8 @@ private struct DialCard: View {
     var stepMinutes: Int
     var hourStyle: TimeHourStyle
     var onTapTime: () -> Void
+    var isEditingTime: Binding<Bool>
+    var editor: () -> AnyView
 
     var body: some View {
         TimeDialView(
@@ -302,7 +313,9 @@ private struct DialCard: View {
             stepMinutes: stepMinutes,
             hourStyle: hourStyle,
             onStep: { },
-            onTapTime: onTapTime
+            onTapTime: onTapTime,
+            isEditingTime: isEditingTime,
+            editor: editor
         )
         .padding(16)
         .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))

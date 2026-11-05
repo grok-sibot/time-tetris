@@ -78,8 +78,12 @@ struct WatchContentView: View {
                 }
             }
             .sheet(item: $editTarget) { target in
-                CityTimeEditor(target: target, initial: model.anchor, hourStyle: model.hourStyle) { date in
-                    model.setAnchorFromEditor(date)
+                // Live apply; swipe/back dismissal keeps the time (no Cancel).
+                NavigationStack {
+                    CityTimeEditor(target: target, anchor: model.anchor, hourStyle: model.hourStyle) { date in
+                        model.setAnchorFromEditor(date)
+                    }
+                    .navigationTitle(target.title)
                 }
             }
             .onAppear {

@@ -113,9 +113,10 @@ final class TimeTetrisViewModel: ObservableObject {
     func setAnchorFromEditor(_ date: Date) {
         let reference = TimeZone.current
         let snapped = MeetingTimeConversion.snap(date, stepMinutes: stepMinutes, referenceTimeZone: reference)
+        guard snapped != anchor else { return }
         anchor = snapped
         detentTick &+= 1
-        refreshLiveRows(cities: cachedCities)
+        scheduleStaggeredRowRefresh()
         if MeetingTimeConversion.changesDay(selectedDay: selectedDate, instant: snapped, referenceTimeZone: reference) {
             selectedDate = snapped
         }

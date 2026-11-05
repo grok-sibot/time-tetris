@@ -12,6 +12,8 @@ struct TimeDialView: View {
     var hourStyle: TimeHourStyle = .systemDefault()
     var onStep: () -> Void
     var onTapTime: (() -> Void)? = nil
+    var isEditingTime: Binding<Bool> = .constant(false)
+    var editor: () -> AnyView = { AnyView(EmptyView()) }
 
     @State private var dragStart: Date?
 
@@ -53,6 +55,7 @@ struct TimeDialView: View {
             }
             .buttonStyle(.plain)
             .disabled(onTapTime == nil)
+            .timeEditorPopover(isPresented: isEditingTime) { editor() }
             .accessibilityLabel("Meeting time \(formatted.display) local")
             .accessibilityHint("Edit the meeting date and time")
 
