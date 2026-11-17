@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 11)
+- Each city row has a greyscale tetromino in the centre (I, O, T, S, Z, J, L cycling by sort order), with a distinct grey per city that stays readable on #0a0a0a.
+- New reusable `TetrominoView` (shape, cell size, colour, corner radius) draws pieces in the app-logo style: slightly rounded square cells, solid colour, small gaps. Xcode preview shows every shape.
+- The toolbar logo is larger (40 pt) and tappable. On iOS, iPadOS and macOS it plays a line-clear: the cities' blocks gather into a neat row (`matchedGeometryEffect`, spring animation; Reduce Motion skips to the finished line), a landing haptic and optional click play, then a dismissable “Share meeting times” card uses the existing `MeetingTimeEngine.shareText`.
+- The main time-dial thumb is a red (#ff1a1a) logo-style cube; 15-minute steps, haptics, staggered row refresh and ticks behind the track are unchanged.
+- The device time-zone city (e.g. Adelaide) sits next to the big main time at the top.
+- watchOS: greyscale tetrominoes on city rows, and a red cube on the crown dial (brighter when armed). The logo line-clear animation is iOS/iPad/macOS only.
+
+
 ### Changed (build 10)
 - Time editor is now a native popover anchored to the tapped time (city row time or dial time), shown as a real popover on iPhone via `presentationCompactAdaptation(.popover)`. iOS: compact wheel `DatePicker(.hourAndMinute)` only, no Cancel/Done. macOS: popover anchored to the tapped row.
 - Times apply live as the picker settles (keeps the current day in that city, snaps to 15 min, haptic, staggered row refresh). Snapped values flow back into the picker without re-committing (no feedback loop). Tapping outside dismisses and keeps the time.

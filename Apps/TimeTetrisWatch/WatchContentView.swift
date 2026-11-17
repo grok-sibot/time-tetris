@@ -33,11 +33,11 @@ struct WatchContentView: View {
                 }
 
                 Section {
-                    ForEach(model.liveRows) { row in
+                    ForEach(Array(model.liveRows.enumerated()), id: \.element.id) { index, row in
                         // Row tap opens the editor; the dial lives in its own
                         // section so this never competes with the crown arm tap.
                         Button { editTarget = CityTimeEditTarget(city: row.city) } label: {
-                            watchCityRow(row)
+                            watchCityRow(row, pieceIndex: index)
                         }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {
@@ -104,13 +104,13 @@ struct WatchContentView: View {
     }
 
     @ViewBuilder
-    private func watchCityRow(_ row: CityLocalTime) -> some View {
+    private func watchCityRow(_ row: CityLocalTime, pieceIndex: Int) -> some View {
         let formatted = TimeTextFormatting.clockTime(
             date: row.localDate,
             timeZone: row.city.timeZone ?? .current,
             style: model.hourStyle
         )
-        HStack {
+        HStack(spacing: 6) {
             // FaceView: plain system Text emoji — no drawingGroup / tint / glass on glyph.
             FaceView(face: row.face, size: 22)
             VStack(alignment: .leading) {
@@ -131,6 +131,14 @@ struct WatchContentView: View {
                 }
                 .foregroundStyle(.secondary)
             }
+            Spacer(minLength: 2)
+            TetrominoView(
+                shape: TetrominoShape.cycling(pieceIndex),
+                cellSize: 6,
+                color: TetrominoStyle.grey(at: pieceIndex),
+                reservedColumns: 4,
+                reservedRows: 2
+            )
         }
         .accessibilityLabel("\(row.city.cityName), \(timeString(row)), \(row.face.accessibilityLabel)")
     }

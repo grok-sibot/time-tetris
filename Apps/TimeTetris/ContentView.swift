@@ -9,6 +9,9 @@ struct ContentView: View {
     @State private var showPicker = false
     @State private var showSettings = false
     @State private var editTarget: CityTimeEditTarget?
+    @State private var lineClearActive = false
+    @Namespace private var lineClearNamespace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #if os(iOS)
     @State private var editMode: EditMode = .inactive
     #endif
@@ -24,6 +27,7 @@ struct ContentView: View {
     }
 
     var body: some View {
+        ZStack {
         NavigationStack {
             listBody
                 .listStyle(.plain)
@@ -75,6 +79,19 @@ struct ContentView: View {
                     model.refreshAll(cities: cities)
                 }
         }
+        #if os(iOS) || os(macOS)
+        if lineClearActive {
+            LineClearShareView(
+                rows: model.liveRows,
+                shareText: model.shareText(cities: cities),
+                namespace: lineClearNamespace,
+                reduceMotion: reduceMotion,
+                soundEnabled: model.soundEnabled,
+                onDismiss: endLineClear
+            )
+        }
+        #endif
+        }
     }
 
     private var listBody: some View {
@@ -118,8 +135,8 @@ struct ContentView: View {
             }
 
             Section {
-                ForEach(model.liveRows) { row in
-                    cityRow(row)
+                ForEach(Array(model.liveRows.enumerated()), id: \.element.id) { index, row in
+                    cityRow(row, pieceIndex: index)
                 }
                 .onMove(perform: moveCities)
                 .onDelete(perform: deleteCities)
@@ -153,13 +170,17 @@ struct ContentView: View {
         }
         #endif
         ToolbarItem(placement: .principal) {
-            Image("AppIconMark")
-                .resizable()
-                .interpolation(.high)
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 30, height: 30)
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                .accessibilityLabel("Time Tetris")
+            Button(action: startLineClear) {
+                Image("AppIconMark")
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Time Tetris")
+            .accessibilityHint("Assemble the city blocks into a line, then share the meeting times")
         }
         ToolbarItem(placement: .primaryAction) {
             ShareLink(item: model.shareText(cities: cities)) {
@@ -179,13 +200,16 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private func cityRow(_ row: CityLocalTime) -> some View {
+    private func cityRow(_ row: CityLocalTime, pieceIndex: Int) -> some View {
         CityRowView(
             row: row,
             hourStyle: model.hourStyle,
             onTapTime: { editTarget = CityTimeEditTarget(city: row.city) },
             isEditingTime: editingBinding(row.city.timeZoneIdentifier),
-            editor: { AnyView(editor(for: CityTimeEditTarget(city: row.city))) }
+            editor: { AnyView(editor(for: CityTimeEditTarget(city: row.city))) },
+            pieceIndex: pieceIndex,
+            lineClearNamespace: lineClearNamespace,
+            lineClearActive: lineClearActive
         )
             .listRowInsets(cardInsets)
             .listRowBackground(Color.clear)
@@ -204,6 +228,27 @@ struct ContentView: View {
                     Label("Delete", systemImage: "trash")
                 }
             }
+    }
+
+    private func startLineClear() {
+        guard !lineClearActive else { return }
+        if reduceMotion {
+            lineClearActive = true
+        } else {
+            withAnimation(.spring(response: 0.75, dampingFraction: 0.78)) {
+                lineClearActive = true
+            }
+        }
+    }
+
+    private func endLineClear() {
+        if reduceMotion {
+            lineClearActive = false
+        } else {
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.86)) {
+                lineClearActive = false
+            }
+        }
     }
 
     private func editor(for target: CityTimeEditTarget) -> some View {

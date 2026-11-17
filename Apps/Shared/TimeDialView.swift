@@ -40,23 +40,28 @@ struct TimeDialView: View {
         TimeTextFormatting.dialEndpointLabels(style: hourStyle)
     }
 
+    private var localCityName: String {
+        CityTimeZone(timeZoneIdentifier: TimeZone.current.identifier).cityName
+    }
+
     var body: some View {
         VStack(spacing: 16) {
             Button { onTapTime?() } label: {
-                ClockTimeLabel(
-                    formatted: formatted,
-                    value: numericValue,
-                    digitFont: .system(.largeTitle, design: .rounded),
-                    digitWeight: .semibold,
-                    periodFont: .title2,
-                    periodWeight: .semibold
-                )
-                .foregroundStyle(.primary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        clockLabel
+                        localCityLabel
+                    }
+                    VStack(spacing: 2) {
+                        clockLabel
+                        localCityLabel
+                    }
+                }
             }
             .buttonStyle(.plain)
             .disabled(onTapTime == nil)
             .timeEditorPopover(isPresented: isEditingTime) { editor() }
-            .accessibilityLabel("Meeting time \(formatted.display) local")
+            .accessibilityLabel("Meeting time \(formatted.display) in \(localCityName)")
             .accessibilityHint("Edit the meeting date and time")
 
             GeometryReader { geo in
@@ -77,10 +82,8 @@ struct TimeDialView: View {
                             .fill(Color.accentColor.opacity(0.35))
                             .frame(width: max(10, thumbX(in: width) + 12), height: 10)
 
-                        Circle()
-                            .fill(Color.accentColor)
-                            .frame(width: 28, height: 28)
-                            .shadow(color: .accentColor.opacity(0.4), radius: 6, y: 2)
+                        TetrominoCellView(size: 28, color: TetrominoStyle.logoRed)
+                            .shadow(color: TetrominoStyle.logoRed.opacity(0.45), radius: 6, y: 2)
                             .offset(x: thumbX(in: width) - 14)
                             .gesture(
                                 DragGesture(minimumDistance: 0)
@@ -121,6 +124,26 @@ struct TimeDialView: View {
             .monospacedDigit()
         }
         .padding(.vertical, 8)
+    }
+
+    private var clockLabel: some View {
+        ClockTimeLabel(
+            formatted: formatted,
+            value: numericValue,
+            digitFont: .system(.largeTitle, design: .rounded),
+            digitWeight: .semibold,
+            periodFont: .title2,
+            periodWeight: .semibold
+        )
+        .foregroundStyle(.primary)
+    }
+
+    private var localCityLabel: some View {
+        Text(localCityName)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 
     /// Minimalist tick marks behind the slider: longer hourly, shorter quarter-hours.
@@ -219,16 +242,31 @@ struct CrownTimeDial: View {
         )
     }
 
+    private var localCityName: String {
+        CityTimeZone(timeZoneIdentifier: TimeZone.current.identifier).cityName
+    }
+
     var body: some View {
-        ClockTimeLabel(
-            formatted: formatted,
-            value: Double(minutesFromStart),
-            digitFont: .title2,
-            digitWeight: .semibold,
-            periodFont: .footnote,
-            periodWeight: .semibold
-        )
-        .foregroundStyle(.primary)
+        HStack(spacing: 8) {
+            TetrominoCellView(size: isArmed ? 12 : 10, color: focusRed)
+                .shadow(color: isArmed ? focusRed.opacity(0.55) : .clear, radius: isArmed ? 4 : 0)
+                .accessibilityHidden(true)
+            VStack(spacing: 1) {
+                ClockTimeLabel(
+                    formatted: formatted,
+                    value: Double(minutesFromStart),
+                    digitFont: .title2,
+                    digitWeight: .semibold,
+                    periodFont: .footnote,
+                    periodWeight: .semibold
+                )
+                Text(localCityName)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(.primary)
+        }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity)
@@ -278,7 +316,7 @@ struct CrownTimeDial: View {
                 disarm()
             }
         }
-        .accessibilityLabel("Meeting time \(formatted.display)")
+        .accessibilityLabel("Meeting time \(formatted.display) in \(localCityName)")
         .accessibilityHint(isArmed
             ? "Digital Crown adjusts the time. Double tap to finish."
             : "Double tap to adjust with the Digital Crown.")
