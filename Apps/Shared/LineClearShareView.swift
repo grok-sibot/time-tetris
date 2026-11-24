@@ -66,7 +66,7 @@ struct LineClearShareView: View {
         let lines = stride(from: 0, to: cells.count, by: perLine).map { start in
             Array(cells[start..<min(start + perLine, cells.count)])
         }
-        VStack(spacing: gap) {
+        return VStack(spacing: gap) {
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                 HStack(spacing: gap) {
                     ForEach(line, id: \.id) { cell in

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Fixed (build 13)
+- `LineClearShareView.packedLines` failed to compile ("opaque return type… no return statements"): added an explicit `return` since the computed property isn't a ViewBuilder.
+
 ### Changed (build 12)
 - Dial card matches Tatiana's mockup: large centred ultra-light time (numericText flip, 12/24h), house icon and bold local city name, then a secondary "ACDT (UTC+10:30) · Tue 17 Nov" caption.
 - Comfort heatmap above the slider: local city first (house + 3-letter code, e.g. ADL) then each saved city (SYD, LON, NYC…). 24 hourly rounded Tetris-style cells, coloured Good (sage #9CB59F), Meh (tan #B9A682) or Asleep (dark #262B2C) from existing comfort thresholds (good = heart-eyes/smiling, meh = neutral/yawn, asleep = sleeping/skull). Columns are aligned to the local reference day. A light rounded-rect outline (~1.5 pt) highlights the selected hour column and moves with the slider.
