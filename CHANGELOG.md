@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Fixed (build 15)
+- Added missing explicit `return`s in `TetrominoShape.cells(bottomAlignedInRows:)` and `TetrominoStyle.boardSize(columns:rows:cellSize:)`.
+
 ### Fixed (build 14)
 - `HeatmapHeightKey.defaultValue` is now `static let`, fixing the Swift 6 "not concurrency-safe" error.
 

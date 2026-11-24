@@ -39,7 +39,7 @@ enum TetrominoShape: String, CaseIterable, Identifiable, Sendable {
     /// Bottom-align the piece on a board of `rows` so mixed shapes share a floor.
     func cells(bottomAlignedInRows rows: Int) -> [Cell] {
         let shiftY = max(0, rows - gridHeight)
-        cells.map { Cell(x: $0.x, y: $0.y + shiftY) }
+        return cells.map { Cell(x: $0.x, y: $0.y + shiftY) }
     }
 }
 
@@ -70,7 +70,7 @@ enum TetrominoStyle {
 
     static func boardSize(columns: Int, rows: Int, cellSize: CGFloat) -> CGSize {
         let gap = gap(for: cellSize)
-        CGSize(
+        return CGSize(
             width: CGFloat(columns) * cellSize + CGFloat(max(0, columns - 1)) * gap,
             height: CGFloat(rows) * cellSize + CGFloat(max(0, rows - 1)) * gap
         )
