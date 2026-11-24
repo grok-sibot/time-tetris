@@ -306,7 +306,7 @@ struct TimeDialView: View {
 }
 
 private struct HeatmapHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 200
+    static let defaultValue: CGFloat = 200
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = max(value, nextValue())
     }
