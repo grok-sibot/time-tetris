@@ -1,17 +1,17 @@
 import SwiftUI
 import TimeTetrisCore
 
-/// Colours sampled from Tatiana's dial-card mockup (and the logo off-white).
+/// Dial colours. Good / Meh stay the mockup sage and tan; Asleep, outline,
+/// thumb and labels follow the system light/dark appearance.
 enum DialChrome {
-    static let card = Color(red: 12 / 255, green: 15 / 255, blue: 15 / 255)
     static let good = Color(red: 156 / 255, green: 181 / 255, blue: 159 / 255)
     static let meh = Color(red: 185 / 255, green: 166 / 255, blue: 130 / 255)
-    static let asleep = Color(red: 38 / 255, green: 43 / 255, blue: 44 / 255)
-    static let thumb = Color(red: 232 / 255, green: 228 / 255, blue: 218 / 255)
-    static let outline = Color(red: 232 / 255, green: 228 / 255, blue: 218 / 255)
-    static let trackEmpty = Color(white: 0.28)
-    static let label = Color(red: 142 / 255, green: 142 / 255, blue: 136 / 255)
-    static let localLabel = Color(red: 232 / 255, green: 228 / 255, blue: 218 / 255)
+    static var asleep: Color { Color.secondary.opacity(0.28) }
+    static var thumb: Color { Color.primary }
+    static var outline: Color { Color.primary }
+    static var trackEmpty: Color { Color.secondary.opacity(0.35) }
+    static var label: Color { Color.secondary }
+    static var localLabel: Color { Color.primary }
 }
 
 extension ComfortCategory {
@@ -29,6 +29,8 @@ struct ComfortHeatmapGrid: View, Equatable {
     let rows: [ComfortHeatmapRow]
     var cellSize: CGFloat
     var gap: CGFloat
+    /// Included in Equatable so the Canvas redraws when the appearance changes.
+    var colorScheme: ColorScheme
 
     var body: some View {
         Canvas { context, _ in

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 16)
+- The leftover macOS 26.0 requirement was `LSMinimumSystemVersion` in `Apps/TimeTetris/Info-macOS.plist` (pbxproj `MACOSX_DEPLOYMENT_TARGET` was already 15.0). It is now 15.0. `Package.swift` platforms were also raised from macOS 14 to 15 so every macOS target agrees. watchOS stays 26.0. Liquid Glass remains behind `#available`.
+- The dial card no longer uses a hard-coded dark fill (`#0C0F0F`) or forced white type. It uses the same glass / material card as the other cards and follows system light and dark mode (`.primary` / `.secondary`). Heatmap Asleep, the hour outline and the slider thumb are adaptive; Good / Meh keep the sage and tan comfort colours. The dial-card preview no longer forces `.preferredColorScheme(.dark)`. Nothing in the app forced dark mode app-wide.
+- Extra space below the legend is gone (tighter card bottom inset, no extra vertical padding under the heatmap).
+- House icons are removed from the local city name and from the heatmap’s local (ADL) row label.
+- The main time is a bit bolder (`.light` instead of `.ultraLight`).
+
+
 ### Fixed (build 15)
 - Added missing explicit `return`s in `TetrominoShape.cells(bottomAlignedInRows:)` and `TetrominoStyle.boardSize(columns:rows:cellSize:)`.
 

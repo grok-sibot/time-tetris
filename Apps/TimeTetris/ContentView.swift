@@ -368,11 +368,8 @@ private struct DialCard: View {
             isEditingTime: isEditingTime,
             editor: editor
         )
-        .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(DialChrome.card)
-        )
+        .padding(EdgeInsets(top: 20, leading: 20, bottom: 8, trailing: 20))
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 }
 

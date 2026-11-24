@@ -19,6 +19,7 @@ struct TimeDialView: View {
     var editor: () -> AnyView = { AnyView(EmptyView()) }
 
     @State private var heatmapBlockHeight: CGFloat = 200
+    @Environment(\.colorScheme) private var colorScheme
 
     private var calendar: Calendar {
         var cal = Calendar(identifier: .gregorian)
@@ -89,7 +90,7 @@ struct TimeDialView: View {
 
             heatmapAndSlider
         }
-        .padding(.vertical, 8)
+        .padding(.top, 8)
     }
 
     private var header: some View {
@@ -97,12 +98,12 @@ struct TimeDialView: View {
             ClockTimeLabel(
                 formatted: formatted,
                 value: numericValue,
-                digitFont: .system(size: 56, weight: .ultraLight, design: .default),
-                digitWeight: .ultraLight,
-                periodFont: .system(size: 22, weight: .ultraLight, design: .default),
-                periodWeight: .ultraLight
+                digitFont: .system(size: 56, weight: .light, design: .default),
+                digitWeight: .light,
+                periodFont: .system(size: 22, weight: .light, design: .default),
+                periodWeight: .light
             )
-            .foregroundStyle(.white)
+            .foregroundStyle(.primary)
             .frame(maxWidth: .infinity)
 
             ViewThatFits(in: .horizontal) {
@@ -132,13 +133,9 @@ struct TimeDialView: View {
     }
 
     private var cityNameLabel: some View {
-        HStack(spacing: 5) {
-            Image(systemName: "house.fill")
-                .font(.footnote)
-            Text(localCity.cityName)
-                .font(.subheadline.weight(.bold))
-        }
-        .foregroundStyle(.white)
+        Text(localCity.cityName)
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(.primary)
     }
 
     private var heatmapAndSlider: some View {
@@ -158,7 +155,7 @@ struct TimeDialView: View {
                         .frame(width: labelWidth, height: gridHeight)
 
                     ZStack(alignment: .topLeading) {
-                        ComfortHeatmapGrid(rows: rows, cellSize: cell, gap: gap)
+                        ComfortHeatmapGrid(rows: rows, cellSize: cell, gap: gap, colorScheme: colorScheme)
                             .equatable()
                         if !rows.isEmpty {
                             ComfortHeatmapOutline(
@@ -206,19 +203,14 @@ struct TimeDialView: View {
         let available = max(width - labelWidth - spacing, 1)
         let cell = max(4, (available - gap * 23) / 24)
         let grid = ComfortHeatmapGrid.gridHeight(rowCount: rowCount, cellSize: cell, gap: gap)
-        // grid + spacing + slider + labels + legend
-        return grid + 10 + 28 + 10 + 16 + 10 + 20
+        // grid + spacing + slider + labels + legend (no extra space under the legend)
+        return grid + 10 + 28 + 10 + 16 + 10 + 16
     }
 
     private func heatmapLabels(rows: [ComfortHeatmapRow], rowPitch: CGFloat, cellSize: CGFloat) -> some View {
         VStack(spacing: max(0, rowPitch - cellSize)) {
             ForEach(rows) { row in
                 HStack(spacing: 2) {
-                    if row.isLocal {
-                        Image(systemName: "house.fill")
-                            .font(.system(size: 8))
-                            .foregroundStyle(DialChrome.localLabel)
-                    }
                     Text(row.code)
                         .font(.system(size: 9, weight: .semibold, design: .default).smallCaps())
                         .foregroundStyle(row.isLocal ? DialChrome.localLabel : DialChrome.label)
@@ -314,7 +306,6 @@ private struct HeatmapHeightKey: PreferenceKey {
 
 #Preview("Dial card") {
     DialCardPreviewHost()
-        .preferredColorScheme(.dark)
 }
 
 private struct DialCardPreviewHost: View {
@@ -344,14 +335,10 @@ private struct DialCardPreviewHost: View {
             referenceTimeZone: Self.adelaide,
             onStep: { }
         )
-        .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(DialChrome.card)
-        )
+        .padding(EdgeInsets(top: 20, leading: 20, bottom: 8, trailing: 20))
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.black)
     }
 }
 

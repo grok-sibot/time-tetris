@@ -5,7 +5,7 @@ let package = Package(
     name: "TimeTetris",
     platforms: [
         .iOS(.v17),
-        .macOS(.v14),
+        .macOS(.v15),
         .watchOS(.v10)
     ],
     products: [
