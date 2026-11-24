@@ -1,23 +1,30 @@
 import SwiftUI
 import TimeTetrisCore
 
-/// Horizontal scrub timeline with stepped detents — the primary meeting-time control.
+/// Meeting-time card: large thin clock, local city caption, comfort heatmap, slim slider.
 ///
 /// The large time label is always the meeting instant in the device’s current
-/// time zone (same `Date` the city rows convert into local times).
+/// (or preview) time zone — the same `Date` the city rows convert into local times.
 struct TimeDialView: View {
     @Binding var anchor: Date
     var selectedDate: Date
     var stepMinutes: Int
     var hourStyle: TimeHourStyle = .systemDefault()
+    var cities: [CityTimeZone] = []
+    var thresholds: ComfortThresholds = .default
+    var referenceTimeZone: TimeZone = .current
     var onStep: () -> Void
     var onTapTime: (() -> Void)? = nil
     var isEditingTime: Binding<Bool> = .constant(false)
     var editor: () -> AnyView = { AnyView(EmptyView()) }
 
-    @State private var dragStart: Date?
+    @State private var heatmapBlockHeight: CGFloat = 200
 
-    private var calendar: Calendar { .current }
+    private var calendar: Calendar {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = referenceTimeZone
+        return cal
+    }
 
     private var minutesFromStart: Int {
         let start = calendar.startOfDay(for: selectedDate)
@@ -31,143 +38,240 @@ struct TimeDialView: View {
     private var formatted: FormattedClockTime {
         TimeTextFormatting.clockTime(
             date: anchor,
-            timeZone: calendar.timeZone,
+            timeZone: referenceTimeZone,
             style: hourStyle
         )
     }
 
     private var endpoints: (start: String, mid: String, end: String) {
-        TimeTextFormatting.dialEndpointLabels(style: hourStyle)
+        if hourStyle.uses24HourClock {
+            TimeTextFormatting.dialEndpointLabels(style: hourStyle)
+        } else {
+            ("12am", "12pm", "12am")
+        }
     }
 
-    private var localCityName: String {
-        CityTimeZone(timeZoneIdentifier: TimeZone.current.identifier).cityName
+    private var localCity: CityTimeZone {
+        CityTimeZone(timeZoneIdentifier: referenceTimeZone.identifier)
+    }
+
+    private var captionDetail: String {
+        MeetingTimeCaption.detailLine(at: anchor, timeZone: referenceTimeZone)
+    }
+
+    private var heatmapRows: [ComfortHeatmapRow] {
+        ComfortCategoryMapping.rows(
+            savedCities: cities,
+            referenceDay: selectedDate,
+            referenceTimeZone: referenceTimeZone,
+            thresholds: thresholds
+        )
+    }
+
+    private var selectedHour: Int { min(minutesFromStart / 60, 23) }
+
+    private enum HeatmapMetrics {
+        static let labelWidth: CGFloat = 42
+        static let spacing: CGFloat = 8
+        static let gap: CGFloat = 1.5
     }
 
     var body: some View {
         VStack(spacing: 16) {
             Button { onTapTime?() } label: {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        clockLabel
-                        localCityLabel
-                    }
-                    VStack(spacing: 2) {
-                        clockLabel
-                        localCityLabel
-                    }
-                }
+                header
             }
             .buttonStyle(.plain)
             .disabled(onTapTime == nil)
             .timeEditorPopover(isPresented: isEditingTime) { editor() }
-            .accessibilityLabel("Meeting time \(formatted.display) in \(localCityName)")
+            .accessibilityLabel("Meeting time \(formatted.display) in \(localCity.cityName)")
             .accessibilityHint("Edit the meeting date and time")
 
-            GeometryReader { geo in
-                let width = geo.size.width
-                ZStack {
-                    // Ticks sit behind the track/thumb so the control stays readable,
-                    // centred on the track and long enough to peek above and below.
-                    tickMarks(size: geo.size)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-
-                    ZStack(alignment: .leading) {
-                        Capsule()
-                            .fill(.quaternary)
-                            .frame(height: 10)
-
-                        Capsule()
-                            .fill(Color.accentColor.opacity(0.35))
-                            .frame(width: max(10, thumbX(in: width) + 12), height: 10)
-
-                        TetrominoCellView(size: 28, color: TetrominoStyle.logoRed)
-                            .shadow(color: TetrominoStyle.logoRed.opacity(0.45), radius: 6, y: 2)
-                            .offset(x: thumbX(in: width) - 14)
-                            .gesture(
-                                DragGesture(minimumDistance: 0)
-                                    .onChanged { value in
-                                        if dragStart == nil { dragStart = anchor }
-                                        update(fromX: value.location.x, width: width)
-                                    }
-                                    .onEnded { _ in dragStart = nil }
-                            )
-                    }
-                }
-                .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { value in
-                            update(fromX: value.location.x, width: width)
-                        }
-                )
-            }
-            .frame(height: 44)
-            .accessibilityLabel("Time dial")
-            .accessibilityValue(formatted.display)
-            .accessibilityAdjustableAction { direction in
-                let delta = direction == .increment ? stepMinutes : -stepMinutes
-                nudge(by: delta)
-            }
-
-            HStack {
-                Text(endpoints.start)
-                Spacer()
-                Text(endpoints.mid)
-                Spacer()
-                Text(endpoints.end)
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .monospacedDigit()
+            heatmapAndSlider
         }
         .padding(.vertical, 8)
     }
 
-    private var clockLabel: some View {
-        ClockTimeLabel(
-            formatted: formatted,
-            value: numericValue,
-            digitFont: .system(.largeTitle, design: .rounded),
-            digitWeight: .semibold,
-            periodFont: .title2,
-            periodWeight: .semibold
-        )
-        .foregroundStyle(.primary)
+    private var header: some View {
+        VStack(spacing: 8) {
+            ClockTimeLabel(
+                formatted: formatted,
+                value: numericValue,
+                digitFont: .system(size: 56, weight: .ultraLight, design: .default),
+                digitWeight: .ultraLight,
+                periodFont: .system(size: 22, weight: .ultraLight, design: .default),
+                periodWeight: .ultraLight
+            )
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+
+            ViewThatFits(in: .horizontal) {
+                captionLine
+                VStack(spacing: 2) {
+                    cityNameLabel
+                    Text(captionDetail)
+                        .font(.footnote)
+                        .foregroundStyle(DialChrome.label)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
     }
 
-    private var localCityLabel: some View {
-        Text(localCityName)
-            .font(.title3.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+    private var captionLine: some View {
+        HStack(spacing: 6) {
+            cityNameLabel
+            Text("· \(captionDetail)")
+                .font(.footnote)
+                .foregroundStyle(DialChrome.label)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
     }
 
-    /// Minimalist tick marks behind the slider: longer hourly, shorter quarter-hours.
-    private func tickMarks(size: CGSize) -> some View {
-        let totalMinutes = 24 * 60
-        return Canvas { context, canvasSize in
-            for minute in stride(from: 0, through: totalMinutes, by: 15) {
-                let x = CGFloat(minute) / CGFloat(totalMinutes) * canvasSize.width
-                let isHour = minute % 60 == 0
-                // Tall enough to show above/below the 10pt track; hourly longer.
-                let tickHeight: CGFloat = isHour ? 28 : 16
-                let lineWidth: CGFloat = isHour ? 1.5 : 1.0
-                let y0 = (canvasSize.height - tickHeight) / 2
-                var path = Path()
-                path.move(to: CGPoint(x: x, y: y0))
-                path.addLine(to: CGPoint(x: x, y: y0 + tickHeight))
-                context.stroke(
-                    path,
-                    with: .color(.secondary.opacity(isHour ? 0.45 : 0.28)),
-                    lineWidth: lineWidth
-                )
+    private var cityNameLabel: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "house.fill")
+                .font(.footnote)
+            Text(localCity.cityName)
+                .font(.subheadline.weight(.bold))
+        }
+        .foregroundStyle(.white)
+    }
+
+    private var heatmapAndSlider: some View {
+        let rows = heatmapRows
+        return GeometryReader { geo in
+            let labelWidth = HeatmapMetrics.labelWidth
+            let spacing = HeatmapMetrics.spacing
+            let gap = HeatmapMetrics.gap
+            let available = max(geo.size.width - labelWidth - spacing, 1)
+            let cell = max(4, (available - gap * 23) / 24)
+            let gridWidth = ComfortHeatmapGrid.gridWidth(cellSize: cell, gap: gap)
+            let gridHeight = ComfortHeatmapGrid.gridHeight(rowCount: rows.count, cellSize: cell, gap: gap)
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: spacing) {
+                    heatmapLabels(rows: rows, rowPitch: cell + gap, cellSize: cell)
+                        .frame(width: labelWidth, height: gridHeight)
+
+                    ZStack(alignment: .topLeading) {
+                        ComfortHeatmapGrid(rows: rows, cellSize: cell, gap: gap)
+                            .equatable()
+                        if !rows.isEmpty {
+                            ComfortHeatmapOutline(
+                                rowCount: rows.count,
+                                selectedHour: selectedHour,
+                                cellSize: cell,
+                                gap: gap
+                            )
+                        }
+                    }
+                    .frame(width: gridWidth, height: gridHeight)
+                }
+
+                slimSlider(width: gridWidth, cellSize: cell)
+                    .padding(.leading, labelWidth + spacing)
+
+                sliderLabels
+                    .padding(.leading, labelWidth + spacing)
+                    .frame(width: gridWidth)
+
+                ComfortHeatmapLegend()
+                    .padding(.leading, labelWidth + spacing)
             }
         }
-        .frame(width: size.width, height: size.height)
+        .background(
+            GeometryReader { geo in
+                Color.clear.preference(
+                    key: HeatmapHeightKey.self,
+                    value: Self.blockHeight(
+                        width: geo.size.width,
+                        rowCount: max(rows.count, 1)
+                    )
+                )
+            }
+        )
+        .onPreferenceChange(HeatmapHeightKey.self) { heatmapBlockHeight = $0 }
+        .frame(height: heatmapBlockHeight)
+        .accessibilityElement(children: .contain)
+    }
+
+    private static func blockHeight(width: CGFloat, rowCount: Int) -> CGFloat {
+        let labelWidth = HeatmapMetrics.labelWidth
+        let spacing = HeatmapMetrics.spacing
+        let gap = HeatmapMetrics.gap
+        let available = max(width - labelWidth - spacing, 1)
+        let cell = max(4, (available - gap * 23) / 24)
+        let grid = ComfortHeatmapGrid.gridHeight(rowCount: rowCount, cellSize: cell, gap: gap)
+        // grid + spacing + slider + labels + legend
+        return grid + 10 + 28 + 10 + 16 + 10 + 20
+    }
+
+    private func heatmapLabels(rows: [ComfortHeatmapRow], rowPitch: CGFloat, cellSize: CGFloat) -> some View {
+        VStack(spacing: max(0, rowPitch - cellSize)) {
+            ForEach(rows) { row in
+                HStack(spacing: 2) {
+                    if row.isLocal {
+                        Image(systemName: "house.fill")
+                            .font(.system(size: 8))
+                            .foregroundStyle(DialChrome.localLabel)
+                    }
+                    Text(row.code)
+                        .font(.system(size: 9, weight: .semibold, design: .default).smallCaps())
+                        .foregroundStyle(row.isLocal ? DialChrome.localLabel : DialChrome.label)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity, minHeight: cellSize, maxHeight: cellSize, alignment: .leading)
+                .accessibilityLabel(row.isLocal ? "Local \(row.code)" : row.code)
+            }
+        }
+    }
+
+    private func slimSlider(width: CGFloat, cellSize: CGFloat) -> some View {
+        let thumbSize: CGFloat = 15
+        let trackHeight: CGFloat = 2
+        return ZStack(alignment: .leading) {
+            Capsule()
+                .fill(DialChrome.trackEmpty)
+                .frame(width: width, height: trackHeight)
+            Capsule()
+                .fill(DialChrome.good)
+                .frame(width: max(trackHeight, thumbX(in: width)), height: trackHeight)
+            TetrominoCellView(size: thumbSize, color: DialChrome.thumb)
+                .offset(x: thumbX(in: width) - thumbSize / 2)
+                .allowsHitTesting(false)
+        }
+        .frame(width: width, height: max(28, thumbSize))
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    update(fromX: value.location.x, width: width)
+                }
+        )
+        .accessibilityLabel("Time dial")
+        .accessibilityValue(formatted.display)
+        .accessibilityAdjustableAction { direction in
+            let delta = direction == .increment ? stepMinutes : -stepMinutes
+            nudge(by: delta)
+        }
+    }
+
+    private var sliderLabels: some View {
+        HStack {
+            Text(endpoints.start)
+            Spacer()
+            Text(endpoints.mid)
+            Spacer()
+            Text(endpoints.end)
+        }
+        .font(.caption2)
+        .foregroundStyle(DialChrome.label)
+        .monospacedDigit()
     }
 
     private func thumbX(in width: CGFloat) -> CGFloat {
@@ -198,6 +302,56 @@ struct TimeDialView: View {
             anchor = newDate
             onStep()
         }
+    }
+}
+
+private struct HeatmapHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 200
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+#Preview("Dial card") {
+    DialCardPreviewHost()
+        .preferredColorScheme(.dark)
+}
+
+private struct DialCardPreviewHost: View {
+    private static let adelaide = TimeZone(identifier: "Australia/Adelaide") ?? .current
+
+    private static var previewDate: Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = adelaide
+        return cal.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 13, minute: 0)) ?? Date()
+    }
+
+    @State private var anchor = Self.previewDate
+
+    var body: some View {
+        TimeDialView(
+            anchor: $anchor,
+            selectedDate: Self.previewDate,
+            stepMinutes: 15,
+            hourStyle: .twentyFour,
+            cities: [
+                CityTimeZone(timeZoneIdentifier: "Australia/Sydney"),
+                CityTimeZone(timeZoneIdentifier: "Europe/London"),
+                CityTimeZone(timeZoneIdentifier: "America/New_York"),
+                CityTimeZone(timeZoneIdentifier: "Asia/Singapore"),
+                CityTimeZone(timeZoneIdentifier: "Europe/Copenhagen")
+            ],
+            referenceTimeZone: Self.adelaide,
+            onStep: { }
+        )
+        .padding(20)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(DialChrome.card)
+        )
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Color.black)
     }
 }
 

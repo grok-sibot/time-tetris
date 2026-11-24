@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 12)
+- Dial card matches Tatiana's mockup: large centred ultra-light time (numericText flip, 12/24h), house icon and bold local city name, then a secondary "ACDT (UTC+10:30) · Tue 17 Nov" caption.
+- Comfort heatmap above the slider: local city first (house + 3-letter code, e.g. ADL) then each saved city (SYD, LON, NYC…). 24 hourly rounded Tetris-style cells, coloured Good (sage #9CB59F), Meh (tan #B9A682) or Asleep (dark #262B2C) from existing comfort thresholds (good = heart-eyes/smiling, meh = neutral/yawn, asleep = sleeping/skull). Columns are aligned to the local reference day. A light rounded-rect outline (~1.5 pt) highlights the selected hour column and moves with the slider.
+- Slim slider: thin track, sage fill to the left of an off-white Tetris-cube thumb (no longer red), grey to the right, labels 00:00 / 12:00 / 24:00 (or 12am / 12pm / 12am). Hourly tick marks removed. 15-minute steps, haptics, clicks and staggered city-row refresh are unchanged. The grid is built with Canvas and is static for a given day/cities/thresholds — only the outline moves while scrubbing.
+- Legend row under the slider: Good, Meh, Asleep. The card itself is a dark rounded panel (#0C0F0F) as in the mockup.
+- City rows still show greyscale tetrominoes (the mockup's list rows don't; left as-is so those earlier marks stay visible).
+- watchOS is unchanged (no compact heatmap — the crown dial stays as it is).
+- TimeTetrisCore: `ComfortCategory` mapping, 24-hour `dayHours` / heatmap rows, city short codes, and timezone caption helpers, with unit tests (including DST).
+
+
 ### Changed (build 11)
 - Each city row has a greyscale tetromino in the centre (I, O, T, S, Z, J, L cycling by sort order), with a distinct grey per city that stays readable on #0a0a0a.
 - New reusable `TetrominoView` (shape, cell size, colour, corner radius) draws pieces in the app-logo style: slightly rounded square cells, solid colour, small gaps. Xcode preview shows every shape.

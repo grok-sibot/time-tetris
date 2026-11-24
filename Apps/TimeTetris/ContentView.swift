@@ -114,6 +114,8 @@ struct ContentView: View {
                     selectedDate: model.selectedDate,
                     stepMinutes: model.stepMinutes,
                     hourStyle: model.hourStyle,
+                    cities: cities,
+                    thresholds: model.thresholds,
                     onTapTime: { editTarget = .local() },
                     isEditingTime: editingBinding(CityTimeEditTarget.localID),
                     editor: { AnyView(editor(for: .local())) }
@@ -347,6 +349,8 @@ private struct DialCard: View {
     var selectedDate: Date
     var stepMinutes: Int
     var hourStyle: TimeHourStyle
+    var cities: [CityTimeZone]
+    var thresholds: ComfortThresholds
     var onTapTime: () -> Void
     var isEditingTime: Binding<Bool>
     var editor: () -> AnyView
@@ -357,13 +361,18 @@ private struct DialCard: View {
             selectedDate: selectedDate,
             stepMinutes: stepMinutes,
             hourStyle: hourStyle,
+            cities: cities,
+            thresholds: thresholds,
             onStep: { },
             onTapTime: onTapTime,
             isEditingTime: isEditingTime,
             editor: editor
         )
-        .padding(16)
-        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(20)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(DialChrome.card)
+        )
     }
 }
 
