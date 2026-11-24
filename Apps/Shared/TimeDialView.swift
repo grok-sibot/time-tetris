@@ -18,7 +18,7 @@ struct TimeDialView: View {
     var isEditingTime: Binding<Bool> = .constant(false)
     var editor: () -> AnyView = { AnyView(EmptyView()) }
 
-    @State private var heatmapBlockHeight: CGFloat = 200
+    @State private var heatmapWidth: CGFloat = 0
     @Environment(\.colorScheme) private var colorScheme
 
     private var calendar: Calendar {
@@ -90,7 +90,6 @@ struct TimeDialView: View {
 
             heatmapAndSlider
         }
-        .padding(.top, 8)
     }
 
     private var header: some View {
@@ -140,74 +139,63 @@ struct TimeDialView: View {
 
     private var heatmapAndSlider: some View {
         let rows = heatmapRows
-        return GeometryReader { geo in
-            let labelWidth = HeatmapMetrics.labelWidth
-            let spacing = HeatmapMetrics.spacing
-            let gap = HeatmapMetrics.gap
-            let available = max(geo.size.width - labelWidth - spacing, 1)
-            let cell = max(4, (available - gap * 23) / 24)
-            let gridWidth = ComfortHeatmapGrid.gridWidth(cellSize: cell, gap: gap)
-            let gridHeight = ComfortHeatmapGrid.gridHeight(rowCount: rows.count, cellSize: cell, gap: gap)
-
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: spacing) {
-                    heatmapLabels(rows: rows, rowPitch: cell + gap, cellSize: cell)
-                        .frame(width: labelWidth, height: gridHeight)
-
-                    ZStack(alignment: .topLeading) {
-                        ComfortHeatmapGrid(rows: rows, cellSize: cell, gap: gap, colorScheme: colorScheme)
-                            .equatable()
-                        if !rows.isEmpty {
-                            ComfortHeatmapOutline(
-                                rowCount: rows.count,
-                                selectedHour: selectedHour,
-                                cellSize: cell,
-                                gap: gap
-                            )
-                        }
-                    }
-                    .frame(width: gridWidth, height: gridHeight)
+        return heatmapStack(rows: rows, width: heatmapWidth)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                GeometryReader { geo in
+                    Color.clear.preference(key: HeatmapWidthKey.self, value: geo.size.width)
                 }
-
-                slimSlider(width: gridWidth, cellSize: cell)
-                    .padding(.leading, labelWidth + spacing)
-
-                sliderLabels
-                    .padding(.leading, labelWidth + spacing)
-                    .frame(width: gridWidth)
-
-                ComfortHeatmapLegend()
-                    .padding(.leading, labelWidth + spacing)
             }
-        }
-        .background(
-            GeometryReader { geo in
-                Color.clear.preference(
-                    key: HeatmapHeightKey.self,
-                    value: Self.blockHeight(
-                        width: geo.size.width,
-                        rowCount: max(rows.count, 1)
-                    )
-                )
+            .onPreferenceChange(HeatmapWidthKey.self) { newWidth in
+                if newWidth > 0, abs(newWidth - heatmapWidth) > 0.5 {
+                    heatmapWidth = newWidth
+                }
             }
-        )
-        .onPreferenceChange(HeatmapHeightKey.self) { heatmapBlockHeight = $0 }
-        .frame(height: heatmapBlockHeight)
-        .accessibilityElement(children: .contain)
+            .accessibilityElement(children: .contain)
     }
 
-    private static func blockHeight(width: CGFloat, rowCount: Int) -> CGFloat {
+    private func heatmapStack(rows: [ComfortHeatmapRow], width: CGFloat) -> some View {
+        let usable = width > 1 ? width : 300
         let labelWidth = HeatmapMetrics.labelWidth
         let spacing = HeatmapMetrics.spacing
         let gap = HeatmapMetrics.gap
-        let available = max(width - labelWidth - spacing, 1)
+        let available = max(usable - labelWidth - spacing, 1)
         let cell = max(4, (available - gap * 23) / 24)
-        let grid = ComfortHeatmapGrid.gridHeight(rowCount: rowCount, cellSize: cell, gap: gap)
-        // grid + spacing + slider + labels + legend (no extra space under the legend)
-        return grid + 10 + 28 + 10 + 16 + 10 + 16
+        let gridWidth = ComfortHeatmapGrid.gridWidth(cellSize: cell, gap: gap)
+        let gridHeight = ComfortHeatmapGrid.gridHeight(rowCount: rows.count, cellSize: cell, gap: gap)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: spacing) {
+                heatmapLabels(rows: rows, rowPitch: cell + gap, cellSize: cell)
+                    .frame(width: labelWidth, height: gridHeight)
+
+                ZStack(alignment: .topLeading) {
+                    ComfortHeatmapGrid(rows: rows, cellSize: cell, gap: gap, colorScheme: colorScheme)
+                        .equatable()
+                    if !rows.isEmpty {
+                        ComfortHeatmapOutline(
+                            rowCount: rows.count,
+                            selectedHour: selectedHour,
+                            cellSize: cell,
+                            gap: gap
+                        )
+                    }
+                }
+                .frame(width: gridWidth, height: gridHeight)
+            }
+
+            slimSlider(width: gridWidth, cellSize: cell)
+                .padding(.leading, labelWidth + spacing)
+
+            sliderLabels
+                .padding(.leading, labelWidth + spacing)
+                .frame(width: gridWidth)
+
+            ComfortHeatmapLegend()
+                .padding(.leading, labelWidth + spacing)
+        }
     }
 
-    private func heatmapLabels(rows: [ComfortHeatmapRow], rowPitch: CGFloat, cellSize: CGFloat) -> some View {
+        private func heatmapLabels(rows: [ComfortHeatmapRow], rowPitch: CGFloat, cellSize: CGFloat) -> some View {
         VStack(spacing: max(0, rowPitch - cellSize)) {
             ForEach(rows) { row in
                 HStack(spacing: 2) {
@@ -297,10 +285,11 @@ struct TimeDialView: View {
     }
 }
 
-private struct HeatmapHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 200
+private struct HeatmapWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
+        let next = nextValue()
+        if next > 0 { value = next }
     }
 }
 
@@ -335,8 +324,8 @@ private struct DialCardPreviewHost: View {
             referenceTimeZone: Self.adelaide,
             onStep: { }
         )
-        .padding(EdgeInsets(top: 20, leading: 20, bottom: 8, trailing: 20))
-        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(14)
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }

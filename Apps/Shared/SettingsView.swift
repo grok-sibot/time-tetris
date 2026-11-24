@@ -3,6 +3,7 @@ import TimeTetrisCore
 
 struct SettingsView: View {
     @ObservedObject var model: TimeTetrisViewModel
+    var showsDoneButton: Bool = true
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -74,16 +75,24 @@ struct SettingsView: View {
                         .padding(.top, 4)
                 }
             }
+            #if os(macOS)
+            .formStyle(.grouped)
+            #endif
             .navigationTitle("Settings")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                if showsDoneButton {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                    }
                 }
             }
         }
+        #if os(macOS)
+        .frame(minWidth: 420, idealWidth: 480, minHeight: 520)
+        #endif
     }
 
     private var faceLegend: some View {

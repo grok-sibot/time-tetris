@@ -7,9 +7,6 @@ struct CityRowView: View {
     var onTapTime: (() -> Void)? = nil
     var isEditingTime: Binding<Bool> = .constant(false)
     var editor: () -> AnyView = { AnyView(EmptyView()) }
-    var pieceIndex: Int = 0
-    var lineClearNamespace: Namespace.ID? = nil
-    var lineClearActive: Bool = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -43,20 +40,7 @@ struct CityRowView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Spacer(minLength: 6)
-
-            TetrominoView(
-                shape: TetrominoShape.cycling(pieceIndex),
-                cellSize: 11,
-                color: TetrominoStyle.grey(at: pieceIndex),
-                cellNamespace: lineClearNamespace,
-                cellIDPrefix: row.city.timeZoneIdentifier,
-                isSource: !lineClearActive
-            )
-            .opacity(lineClearActive ? 0 : 1)
-            .padding(.horizontal, 2)
-
-            Spacer(minLength: 6)
+            Spacer(minLength: 8)
 
             Button { onTapTime?() } label: { timeColumn }
                 .buttonStyle(.plain)
@@ -104,7 +88,7 @@ struct CityRowView: View {
     let cities = ["Australia/Adelaide", "Europe/London", "America/New_York"]
         .map { CityTimeZone(timeZoneIdentifier: $0) }
     VStack(spacing: 8) {
-        ForEach(Array(cities.enumerated()), id: \.element.timeZoneIdentifier) { index, city in
+        ForEach(cities, id: \.timeZoneIdentifier) { city in
             let hour = city.timeZone.flatMap { tz -> Int? in
                 var cal = Calendar(identifier: .gregorian); cal.timeZone = tz
                 return cal.component(.hour, from: now)
@@ -114,7 +98,7 @@ struct CityRowView: View {
                 localDate: now,
                 face: TimeFaceEvaluator.face(forHour: hour, thresholds: engine.thresholds),
                 dayOffset: 0
-            ), hourStyle: .twelve, pieceIndex: index)
+            ), hourStyle: .twelve)
         }
     }
     .padding()

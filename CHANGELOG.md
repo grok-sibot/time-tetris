@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0] — 2026-11-03
 
+### Changed (build 17)
+- macOS Settings is fixed. The likely cause on macOS 15 was presenting `SettingsView` only as a sheet: `NavigationStack` + `Form` does not report a usable intrinsic size, so the sheet often opened empty or tiny, and there was no `Settings` scene for the system Settings menu / ⌘,. Settings now uses a `Settings { }` scene and a `SettingsLink` toolbar item, a grouped `Form` with an explicit minimum frame, and a Done button only on the iOS sheet.
+- Dial card inner padding and corner radius now match the other cards (`14` pt padding, 16 pt continuous rounded rect, same list insets as city rows). The heatmap sizes itself to its content (width preference only); the old `HeatmapHeightKey` default of 200 and the extra bottom gap under the legend are gone.
+- Tetrominoes are removed from city rows on iOS, macOS and watchOS. The logo line-clear animation still runs: pieces appear and fall into a completed line in the overlay only. The red/adaptive dial thumb still uses `TetrominoCellView`.
+- City picker: it was not using a native Apple city database. It searched `TimeZone.knownTimeZoneIdentifiers` (IANA zones turned into names). Apple has no public API for the Clock app’s world-city list. On iOS and macOS the picker now also queries `MKLocalSearchCompleter` (address results) and resolves a selection with `MKLocalSearch` to `MKMapItem.timeZone`, covering the cities Apple Maps knows. The IANA catalog remains instant / offline results, and is the only source on watchOS (MapKit’s completer is not available there). `SavedCity` already persists city name, country/region and time zone identifier.
+
+
 ### Changed (build 16)
 - The leftover macOS 26.0 requirement was `LSMinimumSystemVersion` in `Apps/TimeTetris/Info-macOS.plist` (pbxproj `MACOSX_DEPLOYMENT_TARGET` was already 15.0). It is now 15.0. `Package.swift` platforms were also raised from macOS 14 to 15 so every macOS target agrees. watchOS stays 26.0. Liquid Glass remains behind `#available`.
 - The dial card no longer uses a hard-coded dark fill (`#0C0F0F`) or forced white type. It uses the same glass / material card as the other cards and follows system light and dark mode (`.primary` / `.secondary`). Heatmap Asleep, the hour outline and the slider thumb are adaptive; Good / Meh keep the sage and tan comfort colours. The dial-card preview no longer forces `.preferredColorScheme(.dark)`. Nothing in the app forced dark mode app-wide.

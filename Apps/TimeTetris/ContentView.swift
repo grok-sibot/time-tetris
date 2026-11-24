@@ -5,9 +5,11 @@ import TimeTetrisCore
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \SavedCity.sortIndex) private var saved: [SavedCity]
-    @StateObject private var model = TimeTetrisViewModel()
+    @ObservedObject var model: TimeTetrisViewModel
     @State private var showPicker = false
+    #if os(iOS)
     @State private var showSettings = false
+    #endif
     @State private var editTarget: CityTimeEditTarget?
     @State private var lineClearActive = false
     @Namespace private var lineClearNamespace
@@ -49,10 +51,15 @@ struct ContentView: View {
                     CityPickerView(existing: Set(cities.map(\.timeZoneIdentifier))) { city in
                         add(city)
                     }
+                    #if os(macOS)
+                    .frame(minWidth: 420, minHeight: 480)
+                    #endif
                 }
+                #if os(iOS)
                 .sheet(isPresented: $showSettings) {
                     SettingsView(model: model)
                 }
+                #endif
                 .timeTetrisDetentFeedback(tick: model.detentTick, soundEnabled: model.soundEnabled)
                 .onAppear {
                     TimeTetrisFeedback.prepareClickSound()
@@ -137,8 +144,8 @@ struct ContentView: View {
             }
 
             Section {
-                ForEach(Array(model.liveRows.enumerated()), id: \.element.id) { index, row in
-                    cityRow(row, pieceIndex: index)
+                ForEach(model.liveRows) { row in
+                    cityRow(row)
                 }
                 .onMove(perform: moveCities)
                 .onDelete(perform: deleteCities)
@@ -192,26 +199,31 @@ struct ContentView: View {
             .accessibilityLabel("Share meeting time")
         }
         ToolbarItem(placement: .automatic) {
+            #if os(macOS)
+            SettingsLink {
+                Image(systemName: "gearshape")
+            }
+            .help("Settings")
+            .accessibilityLabel("Settings")
+            #else
             Button {
                 showSettings = true
             } label: {
                 Image(systemName: "gearshape")
             }
             .accessibilityLabel("Settings")
+            #endif
         }
     }
 
     @ViewBuilder
-    private func cityRow(_ row: CityLocalTime, pieceIndex: Int) -> some View {
+    private func cityRow(_ row: CityLocalTime) -> some View {
         CityRowView(
             row: row,
             hourStyle: model.hourStyle,
             onTapTime: { editTarget = CityTimeEditTarget(city: row.city) },
             isEditingTime: editingBinding(row.city.timeZoneIdentifier),
-            editor: { AnyView(editor(for: CityTimeEditTarget(city: row.city))) },
-            pieceIndex: pieceIndex,
-            lineClearNamespace: lineClearNamespace,
-            lineClearActive: lineClearActive
+            editor: { AnyView(editor(for: CityTimeEditTarget(city: row.city))) }
         )
             .listRowInsets(cardInsets)
             .listRowBackground(Color.clear)
@@ -279,6 +291,7 @@ struct ContentView: View {
     }
 
     private func add(_ city: CityTimeZone) {
+        guard !saved.contains(where: { $0.timeZoneIdentifier == city.timeZoneIdentifier }) else { return }
         let item = SavedCity(city: city, sortIndex: saved.count)
         modelContext.insert(item)
         try? modelContext.save()
@@ -368,12 +381,12 @@ private struct DialCard: View {
             isEditingTime: isEditingTime,
             editor: editor
         )
-        .padding(EdgeInsets(top: 20, leading: 20, bottom: 8, trailing: 20))
-        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(14)
+        .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
 #Preview("Time Tetris") {
-    ContentView()
+    ContentView(model: TimeTetrisViewModel())
         .modelContainer(for: SavedCity.self, inMemory: true)
 }

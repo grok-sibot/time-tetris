@@ -29,8 +29,12 @@ struct LineClearShareView: View {
             VStack(spacing: 28) {
                 packedLines
                     .padding(.horizontal, 24)
+                    // Pieces live only in this overlay now (city rows no longer
+                    // host tetrominoes), so they fall into place here.
+                    .offset(y: landed ? 0 : -36)
+                    .opacity(landed ? 1 : 0)
                     .scaleEffect(landed ? 1.0 : 0.97)
-                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.7), value: landed)
+                    .animation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.82), value: landed)
 
                 if showShare {
                     shareCard
