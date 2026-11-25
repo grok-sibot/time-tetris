@@ -62,50 +62,76 @@ struct ComfortHeatmapGrid: View, Equatable {
     }
 }
 
-/// White rounded-rect playhead around the hour column that contains the selected time.
+/// Rounded-rect playhead around the hour column that contains the selected time.
 struct ComfortHeatmapOutline: View {
     let rowCount: Int
     let selectedHour: Int
     var cellSize: CGFloat
     var gap: CGFloat
-    var lineWidth: CGFloat = 1.5
+    var lineWidth: CGFloat = 3
 
     var body: some View {
-        let padding: CGFloat = 2
-        let hour = min(max(selectedHour, 0), 23)
-        let x = CGFloat(hour) * (cellSize + gap) - padding
-        let y: CGFloat = -padding
-        let width = cellSize + padding * 2
-        let height = ComfortHeatmapGrid.gridHeight(rowCount: rowCount, cellSize: cellSize, gap: gap) + padding * 2
-        RoundedRectangle(cornerRadius: TetrominoStyle.cornerRadius(for: cellSize) + padding, style: .continuous)
+        let metrics = HourColumnFrame.metrics(
+            selectedHour: selectedHour,
+            rowCount: rowCount,
+            cellSize: cellSize,
+            gap: gap
+        )
+        RoundedRectangle(cornerRadius: metrics.cornerRadius, style: .continuous)
             .strokeBorder(DialChrome.outline, lineWidth: lineWidth)
-            .frame(width: width, height: height)
-            .offset(x: x, y: y)
+            .frame(width: metrics.width, height: metrics.height)
+            .offset(x: metrics.x, y: metrics.y)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
 }
 
-struct ComfortHeatmapLegend: View {
-    var body: some View {
-        HStack(spacing: 14) {
-            legendItem(.good, title: "Good")
-            legendItem(.meh, title: "Meh")
-            legendItem(.asleep, title: "Asleep")
-            Spacer(minLength: 0)
-        }
+enum ComfortGridSpace {
+    static let name = "comfortGrid"
+}
+
+/// Layout of the selected-hour column, shared by the stroke and its drag target.
+struct HourColumnFrame {
+    var x: CGFloat
+    var y: CGFloat
+    var width: CGFloat
+    var height: CGFloat
+    var cornerRadius: CGFloat
+
+    static let padding: CGFloat = 2
+
+    static func metrics(selectedHour: Int, rowCount: Int, cellSize: CGFloat, gap: CGFloat) -> HourColumnFrame {
+        let hour = min(max(selectedHour, 0), 23)
+        return HourColumnFrame(
+            x: CGFloat(hour) * (cellSize + gap) - padding,
+            y: -padding,
+            width: cellSize + padding * 2,
+            height: ComfortHeatmapGrid.gridHeight(rowCount: rowCount, cellSize: cellSize, gap: gap) + padding * 2,
+            cornerRadius: TetrominoStyle.cornerRadius(for: cellSize) + padding
+        )
     }
 
-    private func legendItem(_ category: ComfortCategory, title: String) -> some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: TetrominoStyle.cornerRadius(for: 8), style: .continuous)
-                .fill(category.heatmapColor)
-                .frame(width: 8, height: 8)
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(DialChrome.label)
+    func contains(_ point: CGPoint) -> Bool {
+        CGRect(x: x, y: y, width: width, height: height).contains(point)
+    }
+}
+
+/// Hit shape for the selected column. While a drag is active the shape grows to
+/// the full grid so the gesture keeps tracking after the column moves.
+struct HourColumnHitShape: Shape {
+    var frame: HourColumnFrame
+    var tracking: Bool
+
+    func path(in rect: CGRect) -> Path {
+        if tracking {
+            return Rectangle().path(in: rect)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(title)
+        let column = CGRect(
+            x: rect.minX + frame.x,
+            y: rect.minY + frame.y,
+            width: frame.width,
+            height: frame.height
+        )
+        return RoundedRectangle(cornerRadius: frame.cornerRadius, style: .continuous).path(in: column)
     }
 }

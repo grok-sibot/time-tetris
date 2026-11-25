@@ -19,6 +19,7 @@ struct TimeDialView: View {
     var editor: () -> AnyView = { AnyView(EmptyView()) }
 
     @State private var heatmapWidth: CGFloat = 0
+    @State private var markerDragActive = false
     @Environment(\.colorScheme) private var colorScheme
 
     private var calendar: Calendar {
@@ -172,6 +173,7 @@ struct TimeDialView: View {
                     ComfortHeatmapGrid(rows: rows, cellSize: cell, gap: gap, colorScheme: colorScheme)
                         .equatable()
                     if !rows.isEmpty {
+                        markerDragTarget(rowCount: rows.count, cellSize: cell, gap: gap, gridWidth: gridWidth)
                         ComfortHeatmapOutline(
                             rowCount: rows.count,
                             selectedHour: selectedHour,
@@ -180,17 +182,14 @@ struct TimeDialView: View {
                         )
                     }
                 }
+                .coordinateSpace(name: ComfortGridSpace.name)
                 .frame(width: gridWidth, height: gridHeight)
             }
 
             slimSlider(width: gridWidth, cellSize: cell)
                 .padding(.leading, labelWidth + spacing)
 
-            sliderLabels
-                .padding(.leading, labelWidth + spacing)
-                .frame(width: gridWidth)
-
-            ComfortHeatmapLegend()
+            sliderLabels(width: gridWidth)
                 .padding(.leading, labelWidth + spacing)
         }
     }
@@ -209,6 +208,31 @@ struct TimeDialView: View {
                 .accessibilityLabel(row.isLocal ? "Local \(row.code)" : row.code)
             }
         }
+    }
+
+    private func markerDragTarget(rowCount: Int, cellSize: CGFloat, gap: CGFloat, gridWidth: CGFloat) -> some View {
+        let frame = HourColumnFrame.metrics(
+            selectedHour: selectedHour,
+            rowCount: rowCount,
+            cellSize: cellSize,
+            gap: gap
+        )
+        return Color.clear
+            .frame(width: gridWidth, height: ComfortHeatmapGrid.gridHeight(rowCount: rowCount, cellSize: cellSize, gap: gap))
+            .contentShape(HourColumnHitShape(frame: frame, tracking: markerDragActive))
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .named(ComfortGridSpace.name))
+                    .onChanged { value in
+                        if !markerDragActive {
+                            guard frame.contains(value.startLocation) else { return }
+                            markerDragActive = true
+                        }
+                        update(fromX: value.location.x, width: gridWidth)
+                    }
+                    .onEnded { _ in
+                        markerDragActive = false
+                    }
+            )
     }
 
     private func slimSlider(width: CGFloat, cellSize: CGFloat) -> some View {
@@ -241,17 +265,18 @@ struct TimeDialView: View {
         }
     }
 
-    private var sliderLabels: some View {
-        HStack {
+    private func sliderLabels(width: CGFloat) -> some View {
+        HStack(spacing: 0) {
             Text(endpoints.start)
-            Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(endpoints.mid)
-            Spacer()
             Text(endpoints.end)
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .font(.caption2)
         .foregroundStyle(DialChrome.label)
         .monospacedDigit()
+        .frame(width: width, alignment: .leading)
     }
 
     private func thumbX(in width: CGFloat) -> CGFloat {
