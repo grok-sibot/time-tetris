@@ -140,19 +140,26 @@ struct TimeDialView: View {
 
     private var heatmapAndSlider: some View {
         let rows = heatmapRows
-        return heatmapStack(rows: rows, width: heatmapWidth)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                GeometryReader { geo in
-                    Color.clear.preference(key: HeatmapWidthKey.self, value: geo.size.width)
-                }
+        // Size to the width the parent proposes. Measuring the grid itself
+        // sticks at the landscape width, because that grid then becomes the
+        // measured view and never reports the narrower portrait proposal.
+        return ContainerWidthLayout {
+            heatmapStack(rows: rows, width: heatmapWidth)
+        }
+        .background {
+            GeometryReader { geo in
+                Color.clear.preference(key: HeatmapWidthKey.self, value: geo.size.width)
             }
-            .onPreferenceChange(HeatmapWidthKey.self) { newWidth in
-                if newWidth > 0, abs(newWidth - heatmapWidth) > 0.5 {
-                    heatmapWidth = newWidth
-                }
+        }
+        .onPreferenceChange(HeatmapWidthKey.self) { newWidth in
+            guard newWidth > 0, abs(newWidth - heatmapWidth) > 0.5 else { return }
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                heatmapWidth = newWidth
             }
-            .accessibilityElement(children: .contain)
+        }
+        .accessibilityElement(children: .contain)
     }
 
     private func heatmapStack(rows: [ComfortHeatmapRow], width: CGFloat) -> some View {
@@ -307,6 +314,27 @@ struct TimeDialView: View {
             anchor = newDate
             onStep()
         }
+    }
+}
+
+/// Reports the parent's proposed width, ignoring a child that is wider than that proposal.
+private struct ContainerWidthLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let subview = subviews.first else { return .zero }
+        guard let width = proposal.width else {
+            return subview.sizeThatFits(.unspecified)
+        }
+        let child = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        return CGSize(width: width, height: child.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let subview = subviews.first else { return }
+        subview.place(
+            at: CGPoint(x: bounds.minX, y: bounds.minY),
+            anchor: .topLeading,
+            proposal: ProposedViewSize(width: bounds.width, height: nil)
+        )
     }
 }
 
