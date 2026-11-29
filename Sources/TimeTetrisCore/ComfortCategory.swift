@@ -1,6 +1,7 @@
 import Foundation
 
-/// Three-band comfort used by the meeting-time heatmap (Good / Meh / Asleep).
+/// Three-band comfort used by the meeting-time heatmap.
+/// Good is Ideal and Good, Meh is Okay and Tired, Asleep is Sleeping and Really bad.
 public enum ComfortCategory: String, Sendable, Equatable, Hashable, CaseIterable {
     case good
     case meh
@@ -24,7 +25,7 @@ public struct ComfortHeatmapRow: Equatable, Sendable, Identifiable, Hashable {
 }
 
 public enum ComfortCategoryMapping {
-    /// Good = comfortable waking hours; Meh = edge hours; Asleep = sleeping / late-night hours.
+    /// Ideal and Good → `.good`. Okay and Tired → `.meh`. Sleeping and Really bad → `.asleep`.
     public static func category(for face: TimeFace) -> ComfortCategory {
         switch face {
         case .heartEyes, .smiling:

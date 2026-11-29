@@ -12,7 +12,6 @@ struct ContentView: View {
     #endif
     @State private var editTarget: CityTimeEditTarget?
     @State private var lineClearActive = false
-    @Namespace private var lineClearNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     #if os(iOS)
     @State private var editMode: EditMode = .inactive
@@ -29,7 +28,6 @@ struct ContentView: View {
     }
 
     var body: some View {
-        ZStack {
         NavigationStack {
             listBody
                 .listStyle(.plain)
@@ -42,9 +40,11 @@ struct ContentView: View {
                 // the system reorder handles share the same editMode binding.
                 .environment(\.editMode, $editMode)
                 #endif
-                .navigationTitle("Time Tetris")
                 #if os(iOS)
+                .navigationTitle("Time Tetris")
                 .navigationBarTitleDisplayMode(.inline)
+                #else
+                .toolbar(removing: .title)
                 #endif
                 .toolbar { toolbarContent }
                 .sheet(isPresented: $showPicker) {
@@ -87,18 +87,19 @@ struct ContentView: View {
                 }
         }
         #if os(iOS) || os(macOS)
-        if lineClearActive {
-            LineClearShareView(
-                rows: model.liveRows,
-                shareText: model.shareText(cities: cities),
-                namespace: lineClearNamespace,
-                reduceMotion: reduceMotion,
-                soundEnabled: model.soundEnabled,
-                onDismiss: endLineClear
-            )
+        // Overlay, not a ZStack sibling: the mark's glow must not feed the
+        // window's ideal height, or macOS grows the window without bound.
+        .overlay {
+            if lineClearActive {
+                LineClearShareView(
+                    shareText: model.shareText(cities: cities),
+                    reduceMotion: reduceMotion,
+                    soundEnabled: model.soundEnabled,
+                    onDismiss: endLineClear
+                )
+            }
         }
         #endif
-        }
     }
 
     private var listBody: some View {

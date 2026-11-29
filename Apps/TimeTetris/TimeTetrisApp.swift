@@ -12,6 +12,7 @@ struct TimeTetrisApp: App {
         .modelContainer(for: SavedCity.self)
         #if os(macOS)
         .defaultSize(width: 420, height: 720)
+        .windowToolbarStyle(.unified(showsTitle: false))
         #endif
 
         #if os(macOS)
