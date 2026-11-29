@@ -27,13 +27,15 @@ struct CityRowView: View {
         floor(row.localDate.timeIntervalSinceReferenceDate / 60.0)
     }
 
+    private var cityTitle: String { row.city.localizedCityName() }
+
     var body: some View {
         HStack(spacing: 16) {
             // Face sits in the row but is plain Text — glass is background-only.
             FaceView(face: row.face, size: 32)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.city.cityName)
+                Text(cityTitle)
                     .font(.headline)
                 Text(row.city.regionName)
                     .font(.caption)
@@ -46,13 +48,13 @@ struct CityRowView: View {
                 .buttonStyle(.plain)
                 .disabled(onTapTime == nil)
                 .timeEditorPopover(isPresented: isEditingTime) { editor() }
-                .accessibilityHint("Edit the meeting time in \(row.city.cityName)")
+                .accessibilityHint("Edit the meeting time in \(cityTitle)")
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 14)
         .timeTetrisGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(row.city.cityName), \(formatted.display), \(weekdayText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
+        .accessibilityLabel("\(cityTitle), \(formatted.display), \(weekdayText), \(row.face.accessibilityLabel)\(row.dayOffsetLabel.isEmpty ? "" : ", \(row.dayOffsetLabel)")")
     }
 
     private var timeColumn: some View {

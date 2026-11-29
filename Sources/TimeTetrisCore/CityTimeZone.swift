@@ -31,7 +31,8 @@ public struct CityTimeZone: Identifiable, Codable, Equatable, Hashable, Sendable
     }
 
     public var searchText: String {
-        "\(cityName) \(regionName) \(timeZoneIdentifier)".lowercased()
+        let aliases = CityNames.aliasText(for: timeZoneIdentifier)
+        return "\(cityName) \(regionName) \(timeZoneIdentifier) \(aliases)"
     }
 
     /// Three-letter city / airport-style code for compact heatmap labels (ADL, SYD, LON…).
@@ -47,22 +48,56 @@ public struct CityTimeZone: Identifiable, Codable, Equatable, Hashable, Sendable
 
     /// Friendly catalog built from `TimeZone.knownTimeZoneIdentifiers`.
     public static func catalog(from identifiers: [String] = TimeZone.knownTimeZoneIdentifiers) -> [CityTimeZone] {
+        if identifiers == TimeZone.knownTimeZoneIdentifiers {
+            return DefaultCatalog.cities()
+        }
+        return makeCatalog(from: identifiers)
+    }
+
+    fileprivate static func makeCatalog(from identifiers: [String]) -> [CityTimeZone] {
         identifiers
             .filter { !$0.hasPrefix("GMT") && $0 != "UTC" && !$0.hasPrefix("Etc/") }
             .map { CityTimeZone(timeZoneIdentifier: $0) }
             .sorted { lhs, rhs in
-                if lhs.cityName == rhs.cityName {
+                let left = lhs.localizedCityName()
+                let right = rhs.localizedCityName()
+                if left == right {
                     return lhs.regionName < rhs.regionName
                 }
-                return lhs.cityName < rhs.cityName
+                return left.localizedStandardCompare(right) == .orderedAscending
             }
     }
 
     public static func search(_ query: String, in catalog: [CityTimeZone]? = nil) -> [CityTimeZone] {
         let source = catalog ?? Self.catalog()
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let q = CityNames.fold(query)
         guard !q.isEmpty else { return source }
-        return source.filter { $0.searchText.contains(q) }
+        return source.filter { city in
+            let own = CityNames.fold("\(city.cityName) \(city.regionName) \(city.timeZoneIdentifier)")
+            if own.contains(q) { return true }
+            return CityNames.aliasText(for: city.timeZoneIdentifier).contains(q)
+        }
+    }
+}
+
+private enum DefaultCatalog {
+    private final class Store: @unchecked Sendable {
+        var localeID = ""
+        var cities: [CityTimeZone] = []
+        let lock = NSLock()
+    }
+
+    private static let store = Store()
+
+    static func cities() -> [CityTimeZone] {
+        let localeID = Locale.current.identifier
+        store.lock.lock()
+        defer { store.lock.unlock() }
+        if store.localeID != localeID || store.cities.isEmpty {
+            store.localeID = localeID
+            store.cities = CityTimeZone.makeCatalog(from: TimeZone.knownTimeZoneIdentifiers)
+        }
+        return store.cities
     }
 }
 

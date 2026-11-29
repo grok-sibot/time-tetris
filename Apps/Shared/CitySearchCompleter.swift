@@ -40,9 +40,7 @@ final class CitySearchCompleter: NSObject, ObservableObject {
             let response = try await search.start()
             guard let item = response.mapItems.first else { return nil }
             guard let timeZone = item.timeZone ?? item.placemark.timeZone else { return nil }
-            let cityName = item.placemark.locality
-                ?? item.name
-                ?? completion.title
+            let cityName = preferredCityName(item) ?? completion.title
             let regionName = item.placemark.country
                 ?? item.placemark.administrativeArea
                 ?? completion.subtitle
@@ -55,6 +53,18 @@ final class CitySearchCompleter: NSObject, ObservableObject {
             return nil
         }
     }
+}
+
+private func preferredCityName(_ item: MKMapItem) -> String? {
+    if #available(iOS 26.0, macOS 26.0, *) {
+        if let city = item.addressRepresentations?.cityName?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !city.isEmpty {
+            return city
+        }
+    }
+    let legacy = item.placemark.locality ?? item.name
+    let trimmed = legacy?.trimmingCharacters(in: .whitespacesAndNewlines)
+    return (trimmed?.isEmpty == false) ? trimmed : nil
 }
 
 extension CitySearchCompleter: MKLocalSearchCompleterDelegate {

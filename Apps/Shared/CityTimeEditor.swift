@@ -22,7 +22,7 @@ struct CityTimeEditTarget: Identifiable, Equatable {
     }
 
     init(city: CityTimeZone) {
-        self.init(id: city.timeZoneIdentifier, title: city.cityName, timeZoneIdentifier: city.timeZoneIdentifier)
+        self.init(id: city.timeZoneIdentifier, title: city.localizedCityName(), timeZoneIdentifier: city.timeZoneIdentifier)
     }
 }
 

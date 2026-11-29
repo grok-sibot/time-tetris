@@ -110,11 +110,12 @@ struct WatchContentView: View {
             timeZone: row.city.timeZone ?? .current,
             style: model.hourStyle
         )
+        let cityTitle = row.city.localizedCityName()
         HStack(spacing: 6) {
             // FaceView: plain system Text emoji — no drawingGroup / tint / glass on glyph.
             FaceView(face: row.face, size: 22)
             VStack(alignment: .leading) {
-                Text(row.city.cityName)
+                Text(cityTitle)
                     .font(.headline)
                 HStack(spacing: 2) {
                     ClockTimeLabel(
@@ -133,7 +134,7 @@ struct WatchContentView: View {
             }
             Spacer(minLength: 2)
         }
-        .accessibilityLabel("\(row.city.cityName), \(timeString(row)), \(row.face.accessibilityLabel)")
+        .accessibilityLabel("\(cityTitle), \(timeString(row)), \(row.face.accessibilityLabel)")
     }
 
     private func timeString(_ row: CityLocalTime) -> String {

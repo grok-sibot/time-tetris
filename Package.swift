@@ -14,7 +14,8 @@ let package = Package(
     targets: [
         .target(
             name: "TimeTetrisCore",
-            path: "Sources/TimeTetrisCore"
+            path: "Sources/TimeTetrisCore",
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "TimeTetrisCoreTests",

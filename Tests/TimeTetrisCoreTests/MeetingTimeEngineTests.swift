@@ -87,7 +87,8 @@ struct MeetingTimeEngineTests {
         let text = engine.shareText(
             cities: [london],
             anchor: anchor,
-            referenceTimeZone: TimeZone(identifier: "Australia/Sydney")!
+            referenceTimeZone: TimeZone(identifier: "Australia/Sydney")!,
+            locale: Locale(identifier: "en")
         )
         #expect(text.contains("Time Tetris meeting time"))
         #expect(text.contains("(you)"))

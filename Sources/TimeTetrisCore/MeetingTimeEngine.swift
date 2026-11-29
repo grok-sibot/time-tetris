@@ -150,7 +150,8 @@ public struct MeetingTimeEngine: Sendable {
         anchor: Date,
         referenceTimeZone: TimeZone = .current,
         calendar: Calendar = .current,
-        hourStyle: TimeHourStyle = .systemDefault()
+        hourStyle: TimeHourStyle = .systemDefault(),
+        locale: Locale = .current
     ) -> String {
         let here = CityTimeZone(timeZoneIdentifier: referenceTimeZone.identifier)
         let others = cities.filter { $0.timeZoneIdentifier != here.timeZoneIdentifier }
@@ -172,7 +173,8 @@ public struct MeetingTimeEngine: Sendable {
             dateFormatter.timeZone = zone
             let face = row.face.emoji
             let offset = row.dayOffsetLabel.isEmpty ? "" : " (\(row.dayOffsetLabel))"
-            let label = index == 0 ? "\(row.city.cityName) (you)" : row.city.cityName
+            let name = row.city.localizedCityName(locale: locale)
+            let label = index == 0 ? "\(name) (you)" : name
             let clock = TimeTextFormatting.clockTime(
                 date: row.localDate,
                 timeZone: zone,

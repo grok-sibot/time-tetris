@@ -61,7 +61,7 @@ struct CityPickerView: View {
                             choose(city)
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(city.cityName)
+                                Text(city.localizedCityName())
                                     .foregroundStyle(.primary)
                                 Text("\(city.regionName) · \(city.timeZoneIdentifier)")
                                     .font(.caption)

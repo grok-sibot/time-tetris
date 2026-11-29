@@ -86,7 +86,7 @@ struct TimeDialView: View {
             .buttonStyle(.plain)
             .disabled(onTapTime == nil)
             .timeEditorPopover(isPresented: isEditingTime) { editor() }
-            .accessibilityLabel("Meeting time \(formatted.display) in \(localCity.cityName)")
+            .accessibilityLabel("Meeting time \(formatted.display) in \(localCity.localizedCityName())")
             .accessibilityHint("Edit the meeting date and time")
 
             heatmapAndSlider
@@ -133,7 +133,7 @@ struct TimeDialView: View {
     }
 
     private var cityNameLabel: some View {
-        Text(localCity.cityName)
+        Text(localCity.localizedCityName())
             .font(.subheadline.weight(.bold))
             .foregroundStyle(.primary)
     }
@@ -426,7 +426,7 @@ struct CrownTimeDial: View {
     }
 
     private var localCityName: String {
-        CityTimeZone(timeZoneIdentifier: TimeZone.current.identifier).cityName
+        CityTimeZone(timeZoneIdentifier: TimeZone.current.identifier).localizedCityName()
     }
 
     var body: some View {

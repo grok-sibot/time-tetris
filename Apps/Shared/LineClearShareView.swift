@@ -1,5 +1,6 @@
 #if os(iOS) || os(macOS)
 import SwiftUI
+import TimeTetrisCore
 
 /// Overlay launched from the toolbar logo. The app-icon mark plays: the red
 /// block eases down into the gap, clicks in with a flash, then the share card
@@ -102,8 +103,12 @@ struct LineClearShareView: View {
                 .fixedSize(horizontal: false, vertical: true)
         } else if let split = emojiPrefix(in: line) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(split.emoji)
-                    .font(.body)
+                if let face = TimeFace.allCases.first(where: { $0.emoji == split.emoji }) {
+                    FaceView(face: face, size: 22)
+                } else {
+                    Text(split.emoji)
+                        .font(.body)
+                }
                 Text(split.body)
                     .font(.body)
                     .foregroundStyle(.primary)
