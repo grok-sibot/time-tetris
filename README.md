@@ -1,12 +1,8 @@
 # Time Tetris
 
-A minimalist SwiftUI multiplatform app for finding meeting times across time zones — inspired by [timeanddate.com’s World Clock Converter](https://www.timeanddate.com/worldclock/converter.html), with the smiling / neutral / frowning faces Tatiana loves.
+A minimalist SwiftUI app for finding meeting times across time zones — inspired by [timeanddate.com’s World Clock Converter](https://www.timeanddate.com/worldclock/converter.html), with the smiling / neutral / frowning faces Tatiana loves.
 
-Formerly known as Overlap (renamed because that name is taken on the App Store).
-
-**Platforms:** iOS · iPadOS · macOS · watchOS (SDK 26, Liquid Glass)
-
-**Bundle ID:** `com.sighmon.timetetris` (watch: `com.sighmon.timetetris.watchkitapp`)
+<img src="screenshots/time-tetris-iphone-1.png" width="20%" /> <img src="screenshots/time-tetris-iphone-2.png" width="20%" /> <img src="screenshots/time-tetris-iphone-3.png" width="20%" /> <img src="screenshots/time-tetris-iphone-4.png" width="20%" />
 
 ## Features
 
@@ -25,14 +21,6 @@ Formerly known as Overlap (renamed because that name is taken on the App Store).
 - Digital Crown scrubbing on Apple Watch
 - Persist chosen cities with SwiftData
 - Share a plain-text meeting summary
-
-## Screenshots
-
-_Placeholder — add device screenshots here before going public._
-
-| iPhone | iPad | Mac | Watch |
-|--------|------|-----|-------|
-| _TODO_ | _TODO_ | _TODO_ | _TODO_ |
 
 ## Project layout
 
