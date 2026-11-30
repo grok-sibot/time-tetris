@@ -51,9 +51,6 @@ struct ContentView: View {
                     CityPickerView(existing: Set(cities.map(\.timeZoneIdentifier))) { city in
                         add(city)
                     }
-                    #if os(macOS)
-                    .frame(minWidth: 420, minHeight: 480)
-                    #endif
                 }
                 #if os(iOS)
                 .sheet(isPresented: $showSettings) {

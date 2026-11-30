@@ -35,15 +35,21 @@ public struct CityTimeZone: Identifiable, Codable, Equatable, Hashable, Sendable
         return "\(cityName) \(regionName) \(timeZoneIdentifier) \(aliases)"
     }
 
-    /// Three-letter city / airport-style code for compact heatmap labels (ADL, SYD, LON…).
+    /// IATA city or airport code for this city (Sydney → SYD, Houston → HOU).
+    /// A city that only shares another city's time zone keeps its own code.
     public var shortCode: String {
-        if let known = Self.shortCodes[timeZoneIdentifier] {
-            return known
+        if let code = AirportCodes.code(cityName: cityName, timeZoneIdentifier: timeZoneIdentifier) {
+            return code
+        }
+        if CityNames.matchesZoneCity(stored: cityName, timeZoneIdentifier: timeZoneIdentifier) {
+            let english = localizedCityName(locale: Locale(identifier: "en"))
+            if let code = AirportCodes.code(cityName: english, timeZoneIdentifier: timeZoneIdentifier) {
+                return code
+            }
         }
         let letters = cityName.uppercased().filter(\.isLetter)
         if letters.count >= 3 { return String(letters.prefix(3)) }
-        let padded = (letters + "XXX").prefix(3)
-        return String(padded)
+        return String((letters + "XXX").prefix(3))
     }
 
     /// Friendly catalog built from `TimeZone.knownTimeZoneIdentifiers`.
@@ -101,65 +107,4 @@ private enum DefaultCatalog {
     }
 }
 
-extension CityTimeZone {
-    /// Curated IANA identifier → three-letter code. Unknown cities fall back to the city name.
-    static let shortCodes: [String: String] = [
-        "Australia/Adelaide": "ADL",
-        "Australia/Sydney": "SYD",
-        "Australia/Melbourne": "MEL",
-        "Australia/Brisbane": "BNE",
-        "Australia/Perth": "PER",
-        "Australia/Hobart": "HBA",
-        "Australia/Darwin": "DRW",
-        "Australia/Broken_Hill": "BHQ",
-        "Pacific/Auckland": "AKL",
-        "Pacific/Honolulu": "HNL",
-        "Pacific/Fiji": "NAN",
-        "Asia/Singapore": "SIN",
-        "Asia/Tokyo": "TYO",
-        "Asia/Hong_Kong": "HKG",
-        "Asia/Shanghai": "SHA",
-        "Asia/Seoul": "SEL",
-        "Asia/Bangkok": "BKK",
-        "Asia/Jakarta": "JKT",
-        "Asia/Dubai": "DXB",
-        "Asia/Kolkata": "CCU",
-        "Asia/Manila": "MNL",
-        "Asia/Taipei": "TPE",
-        "Asia/Kuala_Lumpur": "KUL",
-        "Europe/London": "LON",
-        "Europe/Paris": "PAR",
-        "Europe/Berlin": "BER",
-        "Europe/Copenhagen": "CPH",
-        "Europe/Amsterdam": "AMS",
-        "Europe/Rome": "ROM",
-        "Europe/Madrid": "MAD",
-        "Europe/Stockholm": "STO",
-        "Europe/Zurich": "ZRH",
-        "Europe/Dublin": "DUB",
-        "Europe/Lisbon": "LIS",
-        "Europe/Athens": "ATH",
-        "Europe/Helsinki": "HEL",
-        "Europe/Oslo": "OSL",
-        "Europe/Vienna": "VIE",
-        "Europe/Warsaw": "WAW",
-        "Europe/Prague": "PRG",
-        "Europe/Brussels": "BRU",
-        "Europe/Moscow": "MOW",
-        "America/New_York": "NYC",
-        "America/Los_Angeles": "LAX",
-        "America/Chicago": "CHI",
-        "America/Denver": "DEN",
-        "America/Toronto": "YTO",
-        "America/Vancouver": "YVR",
-        "America/Sao_Paulo": "SAO",
-        "America/Mexico_City": "MEX",
-        "America/Phoenix": "PHX",
-        "America/Argentina/Buenos_Aires": "BUE",
-        "America/Santiago": "SCL",
-        "Africa/Johannesburg": "JNB",
-        "Africa/Cairo": "CAI",
-        "Africa/Lagos": "LOS",
-        "Atlantic/Reykjavik": "REK",
-    ]
-}
+

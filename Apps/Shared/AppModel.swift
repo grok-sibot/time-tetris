@@ -82,7 +82,7 @@ final class TimeTetrisViewModel: ObservableObject {
             self.thresholds = .default
         }
         self.soundEnabled = UserDefaults.standard.object(forKey: Keys.sound) as? Bool ?? true
-        self.showBestTimes = UserDefaults.standard.object(forKey: Keys.showBestTimes) as? Bool ?? true
+        self.showBestTimes = UserDefaults.standard.object(forKey: Keys.showBestTimes) as? Bool ?? false
         if UserDefaults.standard.object(forKey: Keys.uses24HourClock) != nil {
             self.uses24HourClock = UserDefaults.standard.bool(forKey: Keys.uses24HourClock)
         } else {

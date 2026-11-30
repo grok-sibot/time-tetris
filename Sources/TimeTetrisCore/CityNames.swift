@@ -8,6 +8,10 @@ import Foundation
 /// place that only shares the zone, such as Gold Coast in Australia/Brisbane,
 /// keeps the stored name.
 enum CityNames {
+    static func matchesZoneCity(stored: String, timeZoneIdentifier: String) -> Bool {
+        Table.shared.isZoneCity(stored, identifier: timeZoneIdentifier)
+    }
+
     static func displayName(stored: String, timeZoneIdentifier: String, locale: Locale) -> String {
         let table = Table.shared
         guard table.isZoneCity(stored, identifier: timeZoneIdentifier) else { return stored }

@@ -104,19 +104,19 @@ struct ComfortCategoryTests {
 
 @Suite("City short codes and captions")
 struct CityShortCodeAndCaptionTests {
-    @Test("Mockup cities use airport-style codes")
-    func mockupCodes() {
+    @Test("Heatmap codes are the city's airport code, not the time zone")
+    func cityNameCodes() {
         #expect(CityTimeZone(timeZoneIdentifier: "Australia/Adelaide").shortCode == "ADL")
         #expect(CityTimeZone(timeZoneIdentifier: "Australia/Sydney").shortCode == "SYD")
         #expect(CityTimeZone(timeZoneIdentifier: "Europe/London").shortCode == "LON")
         #expect(CityTimeZone(timeZoneIdentifier: "America/New_York").shortCode == "NYC")
         #expect(CityTimeZone(timeZoneIdentifier: "Asia/Singapore").shortCode == "SIN")
         #expect(CityTimeZone(timeZoneIdentifier: "Europe/Copenhagen").shortCode == "CPH")
-    }
-
-    @Test("Unknown city falls back to the first three letters of the name")
-    func fallbackCode() {
-        #expect(CityTimeZone(timeZoneIdentifier: "Pacific/Tahiti").shortCode == "TAH")
+        #expect(CityTimeZone(timeZoneIdentifier: "Europe/Copenhagen", cityName: "København").shortCode == "CPH")
+        #expect(CityTimeZone(timeZoneIdentifier: "Pacific/Tahiti").shortCode == "PPT")
+        #expect(CityTimeZone(timeZoneIdentifier: "America/Chicago", cityName: "Houston").shortCode == "HOU")
+        #expect(CityTimeZone(timeZoneIdentifier: "America/Chicago", cityName: "Chicago").shortCode == "CHI")
+        #expect(CityTimeZone(timeZoneIdentifier: "Australia/Brisbane", cityName: "Gold Coast").shortCode == "OOL")
     }
 
     @Test("Adelaide in November: ACDT (UTC+10:30) · Tue 17 Nov")
